@@ -416,9 +416,9 @@ function playerRating(player){
  const career=[...new Set((player.clubs||[]).map(norm))];
  const elite=career.filter(c=>clubTier.some(t=>c.includes(norm(t)))).length;
  const breadth=Math.min(career.length,10);
- const boost=Math.min(10,trophyBoost[player.name]||0);
+ const boost=Math.min(12,trophyBoost[player.name]||0);
  // Club history is a proxy, not a full statistical scouting model.
- const score=59+Math.min(elite,4)*2.1+Math.min(breadth,8)*0.75+boost;
+ const score=64+Math.min(elite,4)*3.2+Math.min(breadth,8)*0.9+boost;
  return Math.max(60,Math.min(94,Math.round(score)));
 }
 function buildSquadUI(){
