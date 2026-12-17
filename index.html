@@ -143,6 +143,21 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .match-controls select{background:#101206;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:7px}
 @media(max-width:700px){.squad-grid{grid-template-columns:1fr}.squad-wrap{width:calc(100% - 24px)}.squad-team{padding:12px}.tab-nav{margin-bottom:18px}.tab-btn{flex:1;padding:11px 8px;font-size:11px}.squad-slot{grid-template-columns:32px minmax(0,1fr) 38px;gap:6px}.slot-suggestions{left:32px;right:38px}.squad-actions{display:grid;grid-template-columns:1fr}.match-panel{padding:14px}}
 
+
+/* Match presentation */
+.pitch-wrap{position:relative;margin:16px auto 12px;max-width:900px}
+.football-pitch{display:block;width:100%;height:auto;border:1px solid #b9d18a;border-radius:10px;background:#26733d;overflow:hidden}
+.pitch-line{fill:none;stroke:#e7f3dc;stroke-width:1.25;opacity:.88}
+.pitch-zone{fill:#ffffff08}
+.pitch-ball{filter:drop-shadow(0 2px 2px #0009);transition:cx .82s linear,cy .82s linear}
+.goal-flash{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#061006d9;border:2px solid var(--green);border-radius:10px;opacity:0;visibility:hidden;z-index:4;pointer-events:none;transition:opacity .18s}
+.goal-flash.show{opacity:1;visibility:visible;animation:goalPulse .55s ease-in-out 7 alternate}
+.goal-flash strong{font:900 clamp(40px,8vw,76px) 'Barlow Condensed';color:var(--green);letter-spacing:3px;text-shadow:0 3px 18px #c7f00066}
+.goal-flash span{font-weight:800;font-size:clamp(14px,2.5vw,22px);margin-top:5px}
+.goal-flash small{color:#dce7c5;margin-top:5px}
+@keyframes goalPulse{from{transform:scale(1)}to{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.pitch-ball{transition:none}.goal-flash.show{animation:none}}
+
 </style>
 </head>
 <body>
@@ -168,7 +183,18 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div id="after" class="after"><h3 id="resultTitle">DOĞRU CEVAP!</h3><p id="resultText"></p><button class="primary" id="next">SONRAKİ TUR →</button></div>
 </div>
 </main>
-</section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-grid" id="squadGrid"></div><div class="squad-actions"><button class="primary" id="startMatch" type="button">MAÇI BAŞLAT →</button><button class="ghost" id="clearSquads" type="button">KADROLARI TEMİZLE</button></div><div class="match-panel" id="matchPanel"><div class="match-meta" id="matchStatus">Önce iki takımın 11 oyuncusunu tamamla.</div><div class="match-score"><span id="homeScore">0</span> — <span id="awayScore">0</span></div><div class="match-meta" id="matchClock">00:00 / 01:30</div><div class="match-events" id="matchEvents"><p>Maç olayları burada görünecek.</p></div><div class="match-controls"><select id="matchDuration" aria-label="Maç süresi"><option value="90">90 saniye</option><option value="180">180 saniye</option></select><button class="ghost" id="pauseMatch" type="button" disabled>DURAKLAT</button><button class="ghost" id="resetMatch" type="button">SIFIRLA</button></div></div></div></section><section class="how"><article><b>01 / İKİ TAKIM</b><span>Her turda iki kulüpte de forma giymiş bir futbolcu bul.</span></article><article><b>02 / OYUNCUYU BUL</b><span>İki takımda da forma giymiş bir futbolcunun adını yaz.</span></article><article><b>03 / PUANINI TOPLA</b><span>Süre bitmeden doğru cevap ver, 10 tur sonunda skorunu gör.</span></article></section>
+</section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-grid" id="squadGrid"></div><div class="squad-actions"><button class="primary" id="startMatch" type="button">MAÇI BAŞLAT →</button><button class="ghost" id="clearSquads" type="button">KADROLARI TEMİZLE</button></div><div class="match-panel" id="matchPanel"><div class="match-meta" id="matchStatus">Önce iki takımın 11 oyuncusunu tamamla.</div><div class="match-score"><span id="homeScore">0</span> — <span id="awayScore">0</span></div>
+<div class="pitch-wrap">
+<svg class="football-pitch" viewBox="0 0 900 520" role="img" aria-label="Canlı 2D futbol sahası; topun hücum yönü gösterilir">
+<defs><pattern id="grassStripes" width="180" height="520" patternUnits="userSpaceOnUse"><rect width="90" height="520" fill="#ffffff08"/></pattern></defs>
+<rect x="8" y="8" width="884" height="504" rx="4" fill="#287a42"/><rect x="8" y="8" width="884" height="504" fill="url(#grassStripes)"/>
+<g class="pitch-line"><rect x="22" y="22" width="856" height="476"/><path d="M450 22V498"/><circle cx="450" cy="260" r="76"/><circle cx="450" cy="260" r="3" fill="#e7f3dc"/><rect x="22" y="145" width="130" height="230"/><rect x="22" y="195" width="55" height="130"/><rect x="748" y="145" width="130" height="230"/><rect x="823" y="195" width="55" height="130"/><path d="M152 215a48 48 0 0 1 0 90M748 215a48 48 0 0 0 0 90"/></g>
+<g id="pitchAttackArrow" opacity=".9"><path id="pitchArrowLine" d="M450 260 L540 260" stroke="#f5e642" stroke-width="5" stroke-linecap="round"/><path id="pitchArrowHead" d="M530 250 L545 260 L530 270" fill="none" stroke="#f5e642" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<circle id="pitchBall" class="pitch-ball" cx="450" cy="260" r="10" fill="#fff" stroke="#111" stroke-width="2"/>
+<text id="pitchPossession" x="450" y="42" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">MAÇ BAŞLAMADI</text>
+</svg>
+<div class="goal-flash" id="goalFlash" aria-live="assertive"><strong>GOOOOL!</strong><span id="goalScorer">Oyuncu Adı</span><small id="goalTeam">TAKIM</small></div>
+</div><div class="match-meta" id="matchClock">00:00 / 01:30</div><div class="match-events" id="matchEvents"><p>Maç olayları burada görünecek.</p></div><div class="match-controls"><select id="matchDuration" aria-label="Maç süresi"><option value="90">90 saniye</option><option value="180">180 saniye</option></select><button class="ghost" id="pauseMatch" type="button" disabled>DURAKLAT</button><button class="ghost" id="resetMatch" type="button">SIFIRLA</button></div></div></div></section><section class="how"><article><b>01 / İKİ TAKIM</b><span>Her turda iki kulüpte de forma giymiş bir futbolcu bul.</span></article><article><b>02 / OYUNCUYU BUL</b><span>İki takımda da forma giymiş bir futbolcunun adını yaz.</span></article><article><b>03 / PUANINI TOPLA</b><span>Süre bitmeden doğru cevap ver, 10 tur sonunda skorunu gör.</span></article></section>
 <footer class="footer">İKİ TAKIM 1 OYUNCU · Futbol bilgini konuştur. <br>Bu bağımsız bir futbol bilgi oyunudur; kulüp ve liglerle bağlantılı değildir.</footer>
 </div>
 <div class="modal" id="endModal"><div class="modal-card"><div class="eyebrow">MAÇ TAMAMLANDI</div><h3 id="finalTitle">GÜZEL OYUN!</h3><p id="finalText"></p><button class="primary" id="restart">YENİDEN OYNA ↻</button></div></div>
@@ -387,11 +413,13 @@ let matchTimer=null,matchElapsed=0,matchRunning=false,matchEnded=false,matchDura
 const trophyBoost={"Lionel Messi":12,"Cristiano Ronaldo":12,"Luka Modric":9,"Karim Benzema":9,"Kylian Mbappe":8,"Robert Lewandowski":8,"Neymar":8,"Andres Iniesta":11,"Xavi":11,"Sergio Ramos":9,"Zlatan Ibrahimovic":8,"Ronaldinho":9,"Thierry Henry":9,"Mohamed Salah":7,"Erling Haaland":7,"Kevin De Bruyne":8,"Toni Kroos":9,"Manuel Neuer":9,"Gianluigi Buffon":10,"Didier Drogba":8,"Wesley Sneijder":8,"Arjen Robben":8,"Andrea Pirlo":10,"Kaka":9,"Samuel Eto'o":9,"Wayne Rooney":8,"Steven Gerrard":8,"Frank Lampard":8,"Paul Scholes":8,"Sadio Mane":7,"Virgil van Dijk":7};
 const clubTier=["Real Madrid","Barcelona","Bayern","Manchester City","Manchester United","Liverpool","Chelsea","Arsenal","Juventus","Inter","AC Milan","Paris Saint-Germain","Atletico","Ajax"];
 function playerRating(player){
- const career=player.clubs||[];
- const elite=career.filter(c=>clubTier.some(t=>norm(c).includes(norm(t)))).length;
- const breadth=Math.min(career.length,9);
- const boost=trophyBoost[player.name]||0;
- return Math.max(55,Math.min(99,Math.round(57+Math.min(elite,5)*3.2+Math.min(breadth,8)*1.05+boost)));
+ const career=[...new Set((player.clubs||[]).map(norm))];
+ const elite=career.filter(c=>clubTier.some(t=>c.includes(norm(t)))).length;
+ const breadth=Math.min(career.length,10);
+ const boost=Math.min(10,trophyBoost[player.name]||0);
+ // Club history is a proxy, not a full statistical scouting model.
+ const score=59+Math.min(elite,4)*2.1+Math.min(breadth,8)*0.75+boost;
+ return Math.max(60,Math.min(94,Math.round(score)));
 }
 function buildSquadUI(){
  const grid=$("squadGrid");grid.innerHTML="";
@@ -455,25 +483,77 @@ function selectSquadPlayer(team,index,name,input,rating,list){
 function updateSquadSummary(){
  squads.forEach((team,i)=>{const values=team.filter(Boolean);const el=$("ovr"+i);if(el){const average=values.length?Math.round(values.reduce((a,p)=>a+p.rating,0)/values.length):0;el.textContent=values.length+"/11"+(values.length?" · "+average+" OVR":"");}});
 }
+let attackState=null,goalFlashTimer=null;
 function addMatchEvent(message){const box=$("matchEvents");const p=document.createElement("p");p.textContent=message;box.prepend(p);while(box.children.length>35)box.lastChild.remove()}
+function teamStrength(team){
+ const avg=team.reduce((a,p)=>a+p.rating,0)/11;
+ const attack=[team[7],team[8],team[9],team[10]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/4;
+ const defense=[team[0],team[1],team[2],team[3],team[4]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/5;
+ return {avg,attack,defense};
+}
+function movePitchBall(team,progress){
+ const x=team===0?450+progress*3.65:450-progress*3.65;
+ const y=260+Math.sin((matchElapsed+team*3)*.72)*75;
+ $("pitchBall").setAttribute("cx",Math.max(42,Math.min(858,x)));
+ $("pitchBall").setAttribute("cy",Math.max(52,Math.min(468,y)));
+ const endX=team===0?Math.min(860,x+85):Math.max(40,x-85);
+ $("pitchArrowLine").setAttribute("d","M"+x+" "+y+" L"+endX+" "+y);
+ $("pitchArrowHead").setAttribute("d",team===0?"M"+(endX-15)+" "+(y-10)+" L"+endX+" "+y+" L"+(endX-15)+" "+(y+10):"M"+(endX+15)+" "+(y-10)+" L"+endX+" "+y+" L"+(endX+15)+" "+(y+10));
+ $("pitchPossession").textContent=(team===0?"EV SAHİBİ":"DEPLASMAN")+" HÜCUM EDİYOR";
+}
+function chooseScorer(team){
+ const candidates=[9,8,10,7,6,5].map(i=>squads[team][i]).filter(Boolean);
+ const weights=candidates.map(p=>Math.max(1,p.rating-48));
+ const total=weights.reduce((a,b)=>a+b,0);let roll=Math.random()*total;
+ for(let i=0;i<candidates.length;i++){roll-=weights[i];if(roll<=0)return candidates[i]}
+ return candidates[0]||squads[team][9];
+}
+function showGoal(team,scorer,minute){
+ const name=scorer?.name||"Gol";$("goalScorer").textContent=name;$("goalTeam").textContent=(team===0?"EV SAHİBİ":"DEPLASMAN")+" · "+minute+"’";
+ const flash=$("goalFlash");flash.classList.remove("show");void flash.offsetWidth;flash.classList.add("show");
+ clearTimeout(goalFlashTimer);goalFlashTimer=setTimeout(()=>flash.classList.remove("show"),4000);
+}
+function resetPitch(){
+ $("pitchBall").setAttribute("cx",450);$("pitchBall").setAttribute("cy",260);$("pitchPossession").textContent="MAÇ BAŞLAMADI";
+ $("pitchArrowLine").setAttribute("d","M450 260 L540 260");$("pitchArrowHead").setAttribute("d","M530 250 L545 260 L530 270");
+ $("goalFlash").classList.remove("show");clearTimeout(goalFlashTimer);attackState=null;
+}
 function matchTick(){
  if(!matchRunning)return;matchElapsed++;
  const minute=Math.min(90,Math.floor(matchElapsed/matchDuration*90));
- const home=squads[0].reduce((a,p)=>a+p.rating,0)/11,away=squads[1].reduce((a,p)=>a+p.rating,0)/11;
- const homeChance=.035+(home-away)*.0007,awayChance=.035+(away-home)*.0007;
- const roll=Math.random();
- if(roll<homeChance){goals[0]++;$("homeScore").textContent=goals[0];addMatchEvent(minute+"’ ⚽ Ev sahibi golü! Hücum organizasyonu sonuçlandı.");}
- else if(roll<homeChance+awayChance){goals[1]++;$("awayScore").textContent=goals[1];addMatchEvent(minute+"’ ⚽ Deplasman golü! Kontra atak golle bitti.");}
- else if(Math.random()<.13)addMatchEvent(minute+"’ "+(Math.random()<.5?"Tehlikeli atak, kaleci kurtardı.":"Orta saha mücadelesi ve top kaybı."));
+ const home=teamStrength(squads[0]),away=teamStrength(squads[1]);
+ if(!attackState){
+  const attackRate=.16*(90/matchDuration);
+  if(Math.random()<attackRate){
+   const diff=(home.attack-away.defense)-(away.attack-home.defense);
+   const homeShare=Math.max(.35,Math.min(.65,.5+diff*.006));
+   const team=Math.random()<homeShare?0:1;
+   attackState={team,step:0,total:4+Math.floor(Math.random()*3)};
+   addMatchEvent(minute+"’ "+(team===0?"Ev sahibi":"Deplasman")+" atağa kalktı.");
+  }else if(Math.random()<.08)addMatchEvent(minute+"’ Orta sahada top kapma mücadelesi.");
+ }else{
+  attackState.step++;
+  movePitchBall(attackState.team,attackState.step/attackState.total*100);
+  if(attackState.step>=attackState.total){
+   const team=attackState.team,own=team===0?home:away,opp=team===0?away:home;
+   const chance=Math.max(.08,Math.min(.22,.145+(own.attack-opp.defense)*.003));
+   if(Math.random()<chance){
+    goals[team]++;$(team===0?"homeScore":"awayScore").textContent=goals[team];
+    const scorer=chooseScorer(team);showGoal(team,scorer,minute);
+    addMatchEvent(minute+"’ ⚽ GOL! "+(team===0?"Ev sahibi":"Deplasman")+" · "+scorer.name);
+   }else addMatchEvent(minute+"’ Şut! Kaleci kurtardı veya top auta çıktı.");
+   $("pitchBall").setAttribute("cx",450);$("pitchBall").setAttribute("cy",260);$("pitchPossession").textContent="OYUN YENİDEN BAŞLIYOR";attackState=null;
+  }
+ }
  $("matchClock").textContent=String(Math.floor(matchElapsed/60)).padStart(2,"0")+":"+String(matchElapsed%60).padStart(2,"0")+" / "+String(Math.floor(matchDuration/60)).padStart(2,"0")+":"+String(matchDuration%60).padStart(2,"0");
- if(matchElapsed>=matchDuration){matchRunning=false;matchEnded=true;clearInterval(matchTimer);$("pauseMatch").disabled=true;$("matchStatus").textContent="MAÇ BİTTİ · "+(goals[0]===goals[1]?"BERABERLİK":goals[0]>goals[1]?"EV SAHİBİ KAZANDI":"DEPLASMAN KAZANDI");addMatchEvent("🏁 Hakem bitiş düdüğünü çaldı.");}
+ if(matchElapsed>=matchDuration){matchRunning=false;matchEnded=true;clearInterval(matchTimer);$("pauseMatch").disabled=true;$("matchStatus").textContent="MAÇ BİTTİ · "+(goals[0]===goals[1]?"BERABERLİK":goals[0]>goals[1]?"EV SAHİBİ KAZANDI":"DEPLASMAN KAZANDI");$("pitchPossession").textContent="MAÇ TAMAMLANDI";addMatchEvent("🏁 Hakem bitiş düdüğünü çaldı.");}
 }
 function startSquadMatch(){
  if(!playerDb){alert("Oyuncu veritabanı yüklenemedi. Önce ana oyunu bir kez başlatıp veritabanını yükle.");return}
  if(squads.some(team=>team.some(p=>!p))){alert("Maç için iki takımın da 11 oyuncusu doğrulanmış olmalı.");return}
  clearInterval(matchTimer);matchDuration=Number($("matchDuration").value);matchElapsed=0;goals=[0,0];matchRunning=true;matchEnded=false;
  $("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / "+(matchDuration===90?"01:30":"03:00");
- $("matchEvents").innerHTML="";$("matchStatus").textContent="YAPAY ZEKÂ MAÇ SİMÜLASYONU · "+Math.round(squads[0].reduce((a,p)=>a+p.rating,0)/11)+" OVR - "+Math.round(squads[1].reduce((a,p)=>a+p.rating,0)/11)+" OVR";
+ $("matchEvents").innerHTML="";resetPitch();$("matchStatus").textContent="YAPAY ZEKÂ MAÇ SİMÜLASYONU · "+Math.round(squads[0].reduce((a,p)=>a+p.rating,0)/11)+" OVR - "+Math.round(squads[1].reduce((a,p)=>a+p.rating,0)/11)+" OVR";
  addMatchEvent("Maç başladı! Kadro reytingleri ve rastlantısal maç olayları simüle ediliyor.");$("pauseMatch").disabled=false;$("pauseMatch").textContent="DURAKLAT";
  matchTimer=setInterval(matchTick,1000);
 }
@@ -482,7 +562,7 @@ $("squadTab").addEventListener("click",async()=>{$("squadTab").classList.add("ac
 $("startMatch").addEventListener("click",startSquadMatch);
 $("pauseMatch").addEventListener("click",()=>{if(!matchRunning)return;matchRunning=false;clearInterval(matchTimer);$("pauseMatch").textContent="DEVAM ET";$("matchStatus").textContent="MAÇ DURAKLATILDI";$("pauseMatch").onclick=null;$("pauseMatch").addEventListener("click",resumeMatch,{once:true})});
 function resumeMatch(){if(matchEnded)return;matchRunning=true;$("pauseMatch").textContent="DURAKLAT";$("matchStatus").textContent="MAÇ DEVAM EDİYOR";matchTimer=setInterval(matchTick,1000)}
-$("resetMatch").addEventListener("click",()=>{clearInterval(matchTimer);matchRunning=false;matchEnded=false;matchElapsed=0;goals=[0,0];$("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / 01:30";$("matchStatus").textContent="Maç sıfırlandı."; $("matchEvents").innerHTML="<p>Yeni maç için başlat düğmesine bas.</p>";$("pauseMatch").disabled=true;$("pauseMatch").textContent="DURAKLAT"});
+$("resetMatch").addEventListener("click",()=>{clearInterval(matchTimer);matchRunning=false;matchEnded=false;matchElapsed=0;goals=[0,0];$("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / 01:30";$("matchStatus").textContent="Maç sıfırlandı."; $("matchEvents").innerHTML="<p>Yeni maç için başlat düğmesine bas.</p>";resetPitch();$("pauseMatch").disabled=true;$("pauseMatch").textContent="DURAKLAT"});
 $("clearSquads").addEventListener("click",()=>{squads[0].fill(null);squads[1].fill(null);buildSquadUI();updateSquadSummary();$("matchStatus").textContent="Kadrolar temizlendi."});
 buildSquadUI();
 
