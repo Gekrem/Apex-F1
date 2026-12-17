@@ -347,7 +347,7 @@ playerIndex=new Map();
 for(const p of data.players){
  const key=norm(p.name);
  if(!playerIndex.has(key))playerIndex.set(key,[]);
- playerIndex.get(key).push(new Set(p.clubs.map(norm)));
+ playerIndex.get(key).push(new Set(p.clubs.map(norm)));playerMeta.set(key,{name:p.name,clubs:p.clubs});
 }
 
 const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié","Ederson":"Ederson Santana de Moraes"};
