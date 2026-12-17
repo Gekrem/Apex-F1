@@ -203,12 +203,29 @@ end $;
 create or replace function public.online_leave_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
 as $$
+declare v_status text;
 begin
- update public.online_room_players set connected=false,last_seen=now() where room_id=p_room and user_id=auth.uid();
+ select status into v_status from public.online_rooms where id=p_room;
+ if v_status='waiting' then
+  delete from public.online_room_players where room_id=p_room and user_id=auth.uid();
+ else
+  update public.online_room_players set connected=false,last_seen=now() where room_id=p_room and user_id=auth.uid();
+ end if;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'player_left',jsonb_build_object('user_id',auth.uid()));
  return jsonb_build_object('ok',true);
-end $$;
+end $;
 
+revoke all on function public.online_create_room(text,jsonb) from public, anon;
+revoke all on function public.online_join_room(text,text) from public, anon;
+revoke all on function public.online_start_room(uuid) from public, anon;
+revoke all on function public.online_submit_answer(uuid,text) from public, anon;
+revoke all on function public.online_reveal_clue(uuid) from public, anon;
+revoke all on function public.online_next_round(uuid) from public, anon;
+revoke all on function public.online_leave_room(uuid) from public, anon;
+revoke all on function public.online_pass_round(uuid) from public, anon;
+revoke all on function public.online_ping_room(uuid) from public, anon;
+revoke all on function public.online_is_member(uuid) from public, anon;
+grant execute on function public.online_is_member(uuid) to authenticated;
 grant execute on function public.online_create_room(text,jsonb) to authenticated;
 grant execute on function public.online_join_room(text,text) to authenticated;
 grant execute on function public.online_start_room(uuid) to authenticated;
