@@ -55,6 +55,7 @@ def main():
         "sourceCutoff": "2026-06-28 (appearances); player profiles through 2026-07-06",
         "selection": "10,000 players ranked by recorded senior appearances",
         "playerCount": len(players),
+        "clubs": sorted(set(club_names.values())),
         "players": players
     }
     with open("players-db.json", "w", encoding="utf-8") as out:
