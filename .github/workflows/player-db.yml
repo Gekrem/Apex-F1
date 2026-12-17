@@ -1,12 +1,5 @@
 name: Build verified football player database
 on:
-  push:
-    paths:
-      - "scripts/build_player_db.py"
-      - "scripts/validate_player_db.py"
-      - "index.html"
-      - "legacy-player-overrides.json"
-      - ".github/workflows/player-db.yml"
   workflow_dispatch:
 permissions:
   contents: write
