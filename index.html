@@ -456,6 +456,7 @@ function renderAnswerGallery(r,preferred){
   findWikiImage(name,"player").then(src=>{if(!src||!card.isConnected)return;const img=document.createElement("img");img.alt=name;img.loading="lazy";img.src=src;img.onerror=()=>img.remove();card.replaceChild(img,fallback)});
  });
 }
+// Keep this normalization aligned with scripts/validate_player_db.py and career-order.json.
 function norm(s){return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
 let playerDb=false,playerIndex=new Map(),playerMeta=new Map(),clubNameSet=new Set(),activeRounds=[];
 let searchEntries=[],currentValidNames=[],currentValidSet=new Set();
