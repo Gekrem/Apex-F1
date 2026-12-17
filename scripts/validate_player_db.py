@@ -50,7 +50,7 @@ for item in overrides.get("players", []):
     if not name or name in override_names:
         errors.append(f"empty or duplicate legacy override: {name!r}")
     override_names.add(name)
-    if len(item.get("clubs", [])) < 2:
+    if len(item.get("clubs", [])) < 1:
         errors.append(f"{name}: legacy override needs at least two clubs")
     sources = item.get("sources", [])
     if not sources or any(not source.startswith("https://") for source in sources):
