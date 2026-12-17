@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a broad, appearance-verified player / club database from Transfermarkt datasets.
 
-Includes every player with at least one recorded senior appearance, rather than
+Includes every player with at least one recorded senior appearance, plus source-audited legacy supplements, rather than
 only the top 10,000. Ambiguous identical names are excluded to avoid merging
 different players and accidentally validating a false club pairing.
 """
