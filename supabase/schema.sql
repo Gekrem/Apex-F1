@@ -3,7 +3,7 @@ create extension if not exists unaccent;
 
 create or replace function public.online_norm(v text)
 returns text language sql immutable parallel safe
-as $$ select regexp_replace(lower(unaccent(coalesce(v,''))), '[^a-z0-9]', '', 'g') $$;
+as $$ select regexp_replace(translate(lower(unaccent(coalesce(v,''))), 'ı', 'i'), '[^a-z0-9]', '', 'g') $$;
 
 create table if not exists public.online_rooms (
  id uuid primary key default gen_random_uuid(),
