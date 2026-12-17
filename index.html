@@ -195,6 +195,22 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .match-events{background:#10161c;border:1px solid #343c45;border-radius:4px}
 @media(max-width:700px){.pitch-wrap{margin:12px auto;border-radius:4px}.pitch-hud{gap:5px;padding:8px 7px}.pitch-side{font-size:9px;gap:5px;letter-spacing:0}.pitch-crest{width:21px;height:21px;border-radius:3px}.pitch-hud-center{font-size:8px;letter-spacing:.02em}.pitch-bottom{font-size:8px;padding:7px}.pitch-legend{gap:8px}.match-score{gap:12px}}
 
+
+/* Ready-made club squads and manager picker */
+.squad-builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.squad-presets{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;position:sticky;top:14px}
+.squad-presets h3{font:800 23px 'Barlow Condensed';margin:0 0 5px}
+.squad-presets>p{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 14px}
+.preset-team{padding:12px 0;border-top:1px solid var(--line)}
+.preset-team:first-of-type{border-top:0}
+.preset-team label{display:block;font-size:10px;font-weight:900;color:var(--green);margin:0 0 6px;letter-spacing:.08em}
+.preset-team select{width:100%;background:#101206;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12px;margin-bottom:9px}
+.preset-manager-info{font-size:10px;line-height:1.5;color:var(--muted);min-height:30px}
+.preset-load{width:100%;margin-top:8px;padding:10px;border-radius:7px;background:var(--green);color:#121606;font-weight:900;border:0}
+.preset-foot{font-size:9px;line-height:1.5;color:var(--muted);margin-top:12px}
+@media(max-width:900px){.squad-builder-layout{grid-template-columns:1fr}.squad-presets{position:static;grid-row:1}.squad-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.squad-grid{grid-template-columns:1fr}.squad-presets{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -220,7 +236,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div id="after" class="after"><h3 id="resultTitle">DOĞRU CEVAP!</h3><p id="resultText"></p><button class="primary" id="next">SONRAKİ TUR →</button></div>
 </div>
 </main>
-</section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-grid" id="squadGrid"></div><div class="squad-actions"><button class="primary" id="startMatch" type="button">MAÇI BAŞLAT →</button><button class="ghost" id="clearSquads" type="button">KADROLARI TEMİZLE</button></div><div class="match-panel" id="matchPanel"><div class="match-meta" id="matchStatus">Önce iki takımın 11 oyuncusunu tamamla.</div><div class="match-score"><span id="homeScore">0</span> — <span id="awayScore">0</span></div>
+</section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-builder-layout"><div class="squad-grid" id="squadGrid"></div><aside class="squad-presets"><h3>HAZIR TAKIMLAR</h3><p>Hazır ilk 11'i yükle veya teknik direktörünü seçerek kadronu hızlıca oluştur.</p>
+<div class="preset-team"><label for="presetHome">TAKIM 1 · EV SAHİBİ</label><select id="presetHome"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerHome">TEKNİK DİREKTÖR</label><select id="managerHome"></select><div class="preset-manager-info" id="managerHomeInfo"></div><button class="preset-load" type="button" id="loadHomePreset">TAKIM 1'E YÜKLE</button></div>
+<div class="preset-team"><label for="presetAway">TAKIM 2 · DEPLASMAN</label><select id="presetAway"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerAway">TEKNİK DİREKTÖR</label><select id="managerAway"></select><div class="preset-manager-info" id="managerAwayInfo"></div><button class="preset-load" type="button" id="loadAwayPreset">TAKIM 2'YE YÜKLE</button></div>
+<div class="preset-foot">2026/27 sezonu ilk 11 şablonlarıdır. Oyuncular mevcut yerel veritabanında doğrulanır. Teknik direktör seçimi maç simülasyonunun takım gücünü etkiler.</div></aside></div><div class="squad-actions"><button class="primary" id="startMatch" type="button">MAÇI BAŞLAT →</button><button class="ghost" id="clearSquads" type="button">KADROLARI TEMİZLE</button></div><div class="match-panel" id="matchPanel"><div class="match-meta" id="matchStatus">Önce iki takımın 11 oyuncusunu tamamla.</div><div class="match-score"><span id="homeScore">0</span> — <span id="awayScore">0</span></div>
 <div class="pitch-wrap">
 <div class="pitch-hud"><div class="pitch-side"><span class="pitch-crest">EV</span><span>EV SAHİBİ</span></div><div class="pitch-hud-center"><span class="pitch-status-dot"></span>2D MAÇ GÖRÜNÜMÜ</div><div class="pitch-side away"><span>DEPLASMAN</span><span class="pitch-crest">DEP</span></div></div>
 <svg class="football-pitch" viewBox="0 0 900 520" role="img" aria-label="Canlı taktik futbol sahası, 22 oyuncu ve topun atak yönü">
@@ -450,6 +469,63 @@ function submit(){
 $('startBtn').addEventListener('click',startGame);$('submit').addEventListener('click',submit);$('answer').addEventListener('input',renderSuggestions);$('answer').addEventListener('focus',renderSuggestions);$('answer').addEventListener('blur',()=>setTimeout(hideSuggestions,120));$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){hideSuggestions();submit()}else if(e.key==='Escape')hideSuggestions()});$('hint').addEventListener('click',()=>{if(locked||hinted)return;hinted=true;score=Math.max(0,score-2);$('score').textContent=score;$('feedback').textContent=activeRounds[order[idx]].hint;$('feedback').className='feedback';$('hint').disabled=true});$('pass').addEventListener('click',()=>endRound(false,'Pas geçtin.'));$('next').addEventListener('click',()=>{idx++;loadRound()});$('restart').addEventListener('click',startGame);
 
 /* Squad mode: validated against the local player database. Ratings are estimates, not official game ratings. */
+
+const readyTeams={
+ real:{name:"Real Madrid",players:["Thibaut Courtois","Trent Alexander-Arnold","Ibrahima Konaté","Dean Huijsen","Álvaro Carreras","Aurélien Tchouaméni","Federico Valverde","Jude Bellingham","Vinícius Júnior","Kylian Mbappé","Brahim Díaz"]},
+ barca:{name:"Barcelona",players:["Joan García","Jules Koundé","Pau Cubarsí","Andreas Christensen","Alejandro Balde","Frenkie de Jong","Pedri","Fermín López","Lamine Yamal","Gabriel Jesus","Raphinha"]},
+ city:{name:"Manchester City",players:["Gianluigi Donnarumma","Rico Lewis","Rúben Dias","Marc Guéhi","Rayan Aït-Nouri","Mateo Kovačić","Elliot Anderson","Rayan Cherki","Jérémy Doku","Erling Haaland","Phil Foden"]},
+ liverpool:{name:"Liverpool",players:["Alisson Becker","Jeremie Frimpong","Virgil van Dijk","Jérémy Jacquet","Milos Kerkez","Alexis Mac Allister","Ryan Gravenberch","Florian Wirtz","Bradley Barcola","Alexander Isak","Cody Gakpo"]}
+};
+const managerData={
+ mourinho:{name:"José Mourinho",style:"Savunma disiplini · geçiş hücumu",rating:94,bonus:2.2},
+ flick:{name:"Hansi Flick",style:"Önde baskı · yüksek tempo",rating:91,bonus:1.8},
+ maresca:{name:"Enzo Maresca",style:"Pozisyon oyunu · pas kontrolü",rating:88,bonus:1.5},
+ iraola:{name:"Andoni Iraola",style:"Yoğun pres · hızlı hücum",rating:87,bonus:1.4}
+};
+const selectedManagers=[null,null];
+function updateManagerInfo(team){
+ const suffix=team===0?"Home":"Away",m=selectedManagers[team];
+ $("manager"+suffix+"Info").textContent=m.name+" · "+m.style+" · TD "+m.rating;
+}
+function initManagerSelectors(){
+ [0,1].forEach(team=>{
+  const suffix=team===0?"Home":"Away",select=$("manager"+suffix);
+  select.innerHTML="";
+  Object.entries(managerData).forEach(([id,m])=>{const o=document.createElement("option");o.value=id;o.textContent=m.name+" · "+m.rating;select.appendChild(o)});
+  select.value=team===0?"mourinho":"flick";selectedManagers[team]=managerData[select.value];updateManagerInfo(team);
+  select.addEventListener("change",()=>{selectedManagers[team]=managerData[select.value];updateManagerInfo(team)});
+ });
+ $("loadHomePreset").addEventListener("click",()=>loadReadyTeam(0));
+ $("loadAwayPreset").addEventListener("click",()=>loadReadyTeam(1));
+}
+function resolvePresetPlayer(requested){
+ const key=norm(requested);
+ let canonical=allPlayers.find(n=>norm(n)===key);
+ if(!canonical){
+  const last=key.split(" ").slice(-1)[0];
+  const candidates=allPlayers.filter(n=>norm(n).split(" ").slice(-1)[0]===last);
+  if(candidates.length===1)canonical=candidates[0];
+ }
+ if(!canonical)return null;
+ const meta=playerMeta.get(norm(canonical));
+ if(!meta||!meta.clubs?.length)return null;
+ return {name:canonical,clubs:[...new Set(meta.clubs)],rating:playerRating({name:canonical,clubs:meta.clubs})};
+}
+function loadReadyTeam(team){
+ if(!playerDb){$("matchStatus").textContent="Oyuncu veritabanı yükleniyor…";return}
+ const suffix=team===0?"Home":"Away",id=$("preset"+suffix).value;
+ if(!id){alert("Önce hazır takım seç.");return}
+ const preset=readyTeams[id],resolved=preset.players.map(resolvePresetPlayer);
+ const missing=preset.players.filter((name,i)=>!resolved[i]);
+ if(missing.length){alert("Veritabanında eşleşmeyen oyuncular: "+missing.join(", "));return}
+ squads[team]=resolved;
+ const card=document.querySelectorAll("#squadGrid .squad-team")[team];
+ const inputs=card.querySelectorAll(".squad-name"),ratings=card.querySelectorAll(".slot-rating");
+ resolved.forEach((p,i)=>{inputs[i].value=p.name;inputs[i].setCustomValidity("");inputs[i].parentElement.querySelector(".slot-error")?.remove();ratings[i].textContent=p.rating});
+ updateSquadSummary();
+ $("matchStatus").textContent=preset.name+" hazır kadrosu yüklendi. Teknik direktör: "+selectedManagers[team].name;
+}
+
 const positions=[["GK","KALECİ"],["RB","SAĞ BEK"],["CB","STOPER"],["CB","STOPER"],["LB","SOL BEK"],["DM","ÖN LİBERO"],["CM","ORTA SAHA"],["AM","10 NUMARA"],["RW","SAĞ KANAT"],["ST","SANTRFOR"],["LW","SOL KANAT"]];
 const squads=[Array(11).fill(null),Array(11).fill(null)];
 let matchTimer=null,matchElapsed=0,matchRunning=false,matchEnded=false,matchDuration=90,goals=[0,0];
@@ -529,7 +605,7 @@ function updateSquadSummary(){
 let attackState=null,goalFlashTimer=null;
 function addMatchEvent(message){const box=$("matchEvents");const p=document.createElement("p");p.textContent=message;box.prepend(p);while(box.children.length>35)box.lastChild.remove()}
 function teamStrength(team){
- const avg=team.reduce((a,p)=>a+p.rating,0)/11;
+ const avg=team.reduce((a,p)=>a+p.rating,0)/11+(selectedManagers[team]?.bonus||0);
  const attack=[team[7],team[8],team[9],team[10]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/4;
  const defense=[team[0],team[1],team[2],team[3],team[4]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/5;
  return {avg,attack,defense};
@@ -607,7 +683,7 @@ $("pauseMatch").addEventListener("click",()=>{if(!matchRunning)return;matchRunni
 function resumeMatch(){if(matchEnded)return;matchRunning=true;$("pauseMatch").textContent="DURAKLAT";$("matchStatus").textContent="MAÇ DEVAM EDİYOR";matchTimer=setInterval(matchTick,1000)}
 $("resetMatch").addEventListener("click",()=>{clearInterval(matchTimer);matchRunning=false;matchEnded=false;matchElapsed=0;goals=[0,0];$("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / 01:30";$("matchStatus").textContent="Maç sıfırlandı."; $("matchEvents").innerHTML="<p>Yeni maç için başlat düğmesine bas.</p>";resetPitch();$("pauseMatch").disabled=true;$("pauseMatch").textContent="DURAKLAT"});
 $("clearSquads").addEventListener("click",()=>{squads[0].fill(null);squads[1].fill(null);buildSquadUI();updateSquadSummary();$("matchStatus").textContent="Kadrolar temizlendi."});
-buildSquadUI();
+buildSquadUI();initManagerSelectors();
 
 </script>
 </body></html>
