@@ -71,9 +71,11 @@ def main():
         name = (item.get("name") or "").strip()
         clubs = [c.strip() for c in item.get("clubs", []) if c.strip()]
         sources = item.get("sources", [])
-        if not name or len(clubs) < 2 or not sources or any(not s.startswith("https://") for s in sources):
+        if not name or not clubs or not sources or any(not s.startswith("https://") for s in sources):
             raise RuntimeError(f"Invalid legacy supplement: {item!r}")
         normalized = key(name)
+        if normalized not in by_name and len(clubs) < 2:
+            raise RuntimeError(f"New legacy player needs at least two verified clubs: {item!r}")
         if normalized in by_name:
             player = by_name[normalized]
             player["clubs"] = sorted(set(player["clubs"]) | set(clubs))
@@ -97,7 +99,7 @@ def main():
     payload = {
         "source": "dcaribou/transfermarkt-datasets",
         "sourceCutoff": "2026-06-28 (appearances); player profiles through 2026-07-06",
-        "selection": "All players with at least one recorded senior appearance; ambiguous identical names excluded",
+        "selection": "All uniquely named players with recorded senior appearances plus source-audited legacy career supplements; ambiguous names excluded",
         "playerCount": len(players),
         "legacySupplementCount": added_supplements,
         "appearanceRecordsProcessed": appearance_count,
