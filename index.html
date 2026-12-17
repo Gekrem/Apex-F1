@@ -903,9 +903,24 @@ async function loadCareerTransferIndex(){
 async function startCareerMode(){
  const start=$("careerFeedback");start.textContent="Kariyer ve transfer tarihleri yükleniyor…";start.className="career-feedback";
  try{await ensureSquadDatabase();const history=await loadCareerTransferIndex();
-  const eligible=[...history.entries()].filter(([key,p])=>playerMeta.has(key)&&p.clubs.length>=2);
-  if(eligible.length<10)throw new Error("Yeterli sayıda kronolojik kariyer kaydı bulunamadı.");
-  careerRounds=careerShuffle(eligible).slice(0,10).map(([key,p])=>({name:playerMeta.get(key).name,clubs:p.clubs}));
+  const familiarNames=new Set([
+   "lionelmessi","cristianoronaldo","neymar","gare thbale".replace(/ /g,""),"lukamodric","tonikroos","sergioramos","angeldimaria","zlatanibrahimovic","edinsoncavani","kylianmbappe","erlinghaaland","mohamedsalah","sadiomane","robertofirmino","kevindebruyne","raheemsterling","edenhazard","romelulukaku","paulpogba","antoinegriezmann","ngolokante","oliviergiroud","edindzeko","wesleysneijder","arjenrobben","franckribery","goranpandev","ardaturan","emrebel ozoglu".replace(/ /g,""),"burakyilmaz","hakancalhanoglu","cenktosun","ricardoquaresma","didierdrogba","radamelfalcao","jamesrodriguez","mesutozil","alexissanchez","pierreemerickaubameyang","mariobalotelli","fernandotorres","davidvilla","waynerooney","robinvanpersie","carlostevez","yayatoure","cescfabregas","thiag silva".replace(/ /g,""),"jordialba","danialves","pepe","ivanrakitic","mariomandzukic","mariogotze","bastianschweinsteiger","xabialonso","gonzalohiguain","paulodybala","ilkaygundogan","harrykane","christianeriksen","christianpulisic","hakimziyech","riyadmahrez"
+  ]);
+  const familiarClubs=["Barcelona","Real Madrid","Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Tottenham","Paris Saint-Germain","Bayern","Juventus","Inter","AC Milan","Atletico","Borussia Dortmund","Ajax","Galatasaray","Fenerbahçe","Beşiktaş","Roma","Napoli","Arsenal","Porto","Benfica","Sevilla","Valencia","Monaco","Marseille","Lyon","Leicester","Everton","West Ham","Newcastle"];
+  const eligible=[...history.entries()].filter(([key,p])=>{
+   if(!playerMeta.has(key)||p.clubs.length<2)return false;
+   const name=key.replace(/[^a-z0-9]/g,"");
+   const clubScore=p.clubs.reduce((score,club)=>score+(familiarClubs.some(known=>norm(club).includes(norm(known)))?1:0),0);
+   return familiarNames.has(name)||clubScore>=2;
+  }).map(([key,p])=>({key,p,weight:familiarNames.has(key.replace(/[^a-z0-9]/g,""))?5:1}));
+  if(eligible.length<10)throw new Error("Yeterli sayıda uygun kariyer kaydı bulunamadı.");
+  const selected=[];
+  while(selected.length<10&&eligible.length){
+   const total=eligible.reduce((sum,item)=>sum+item.weight,0);let pick=Math.random()*total,index=0;
+   for(;index<eligible.length-1;index++){pick-=eligible[index].weight;if(pick<0)break}
+   selected.push(eligible.splice(index,1)[0]);
+  }
+  careerRounds=selected.map(({key,p})=>({name:playerMeta.get(key).name,clubs:p.clubs}));
   careerRoundIndex=0;careerScore=0;$("careerScore").textContent="0";$("careerAfter").classList.add("hidden");renderCareerRound();
  }catch(e){start.textContent="Kronolojik kariyer verisi yüklenemedi: "+e.message;start.className="career-feedback bad";console.error("Kariyer yolu veri hatası:",e)}
 }
