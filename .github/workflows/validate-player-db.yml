@@ -4,6 +4,9 @@ on:
     paths:
       - "index.html"
       - "players-db.json"
+      - "career-order.json"
+      - "scripts/build_player_db.py"
+      - "scripts/build_career_order.py"
       - "legacy-player-overrides.json"
       - "scripts/validate_player_db.py"
       - ".github/workflows/validate-player-db.yml"
