@@ -45,3 +45,21 @@ Ardından `http://localhost:8000` adresini aç.
 `.github/workflows/validate-player-db.yml`, oyun arayüzü veya oyuncu verisi değiştiğinde `scripts/validate_player_db.py` testini çalıştırır. Test; oyuncu kimliklerini, kulüp referanslarını, tarihsel takviyeleri, takım eşleştirmelerini ve her turdaki cevap adaylarını kontrol eder.
 
 Veri kaynaklarının kapsamı ve güncelliği kaynak sağlayıcının veri kesim tarihine bağlıdır. Otomatik test, kayıtların kaynak veride bulunduğunu ve uygulama eşleştirmesinin tutarlı olduğunu kontrol eder; her futbolcunun kariyer geçmişinin bağımsız editoryal doğrulamasının yerini tutmaz.
+
+## Online çok oyunculu oyun
+
+Online sekmesi, iki kişinin farklı cihazlardan aynı odaya bağlanıp 10 turluk ortak futbolcu yarışması oynamasını sağlar. Oda kodu, canlı oyuncu listesi, gerçek zamanlı skor, ilk doğru cevabın puanı alması, takım ipucu açma, turu pas geçme ve aynı kodla yeniden bağlanma desteklenir.
+
+### Supabase kurulumu (bir kez yapılır)
+
+1. [Supabase](https://supabase.com/) üzerinde yeni bir proje oluştur.
+2. Project Settings → API bölümünden Project URL ve public anon/publishable key değerlerini al.
+3. Supabase Dashboard → SQL Editor bölümünde `supabase/schema.sql` dosyasının tamamını çalıştır.
+4. Authentication → Sign In / Providers bölümünde **Anonymous Sign-Ins** özelliğini etkinleştir.
+5. Realtime için `online_rooms`, `online_room_players` ve `online_room_events` tablolarının `supabase_realtime` publication içinde olduğundan emin ol. SQL dosyası bu tabloları publication'a ekler.
+6. Depodaki `supabase-config.js` dosyasında `url` ve `anonKey` alanlarını kendi proje değerlerinle doldur.
+7. GitHub Pages yeniden yayınlandıktan sonra sitedeki **ARKADAŞINLA OYNA** sekmesinden oda oluştur.
+
+**Güvenlik:** Yalnızca public anon/publishable key kullan. `service_role` veya secret key'i tarayıcıya ya da GitHub deposuna kesinlikle koyma. Oyun cevap anahtarları istemciden okunamayan `online_room_rounds` tablosunda tutulur; oda işlemleri yetkilendirilmiş SQL RPC fonksiyonlarıyla yapılır.
+
+Online özellikler Supabase proje bilgileri girilene ve SQL şeması çalıştırılana kadar pasif kalır. Tek oyunculu modlar Supabase olmadan da çalışmaya devam eder.
