@@ -495,7 +495,7 @@ function renderSuggestions(){
   const button=document.createElement('button');button.type='button';button.className='suggestion'+(isAnswer?'':' other');button.setAttribute('role','option');
   const thumb=document.createElement('span');thumb.className='player-thumb';thumb.textContent=name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
   const strong=document.createElement('strong');strong.textContent=name;strong.style.flex='1';
-  const small=document.createElement('small');small.textContent=isAnswer?'İKİ TAKIMDA DA OYNADI':'OYUNCU';
+  const small=document.createElement('small');small.textContent='OYUNCU';
   button.append(thumb,strong,small);
   button.addEventListener('mousedown',e=>e.preventDefault());
   button.addEventListener('click',()=>{$('answer').value=name;hideSuggestions();$('answer').focus()});
