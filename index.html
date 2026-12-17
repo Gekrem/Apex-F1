@@ -646,8 +646,11 @@ function resetPlayerPositions(){
  [0,1].forEach(team=>{const nodes=document.querySelectorAll(team===0?"#homePlayers .pitch-player":"#awayPlayers .pitch-player");nodes.forEach((node,i)=>{const [x,y]=formationHome[i];node.setAttribute("transform","translate("+(team===0?x:900-x)+" "+(team===0?y:520-y)+")");node.classList.remove("active-player")})});
 }
 function movePitchBall(team,progress){
- const x=team===0?450+progress*3.65:450-progress*3.65;
- const y=260+Math.sin((matchElapsed+team*3)*.72)*75;
+ const startX=attackState?.startX??450,startY=attackState?.startY??260;
+ const direction=team===0?1:-1;
+ const targetX=team===0?835:65;
+ const x=startX+(targetX-startX)*(progress/100);
+ const y=Math.max(65,Math.min(455,startY+(260-startY)*(progress/100)+Math.sin((matchElapsed+team*3)*.72)*34));
  animateOutfield(team,x,y,progress);
  $("pitchBall").setAttribute("cx",Math.max(42,Math.min(858,x)));
  $("pitchBall").setAttribute("cy",Math.max(52,Math.min(468,y)));
@@ -683,7 +686,8 @@ function matchTick(){
    const diff=(home.attack-away.defense)-(away.attack-home.defense);
    const homeShare=Math.max(.35,Math.min(.65,.5+diff*.006));
    const team=Math.random()<homeShare?0:1;
-   attackState={team,step:0,total:4+Math.floor(Math.random()*3)};
+   attackState={team,step:0,total:4+Math.floor(Math.random()*3),startX:Number($("pitchBall").getAttribute("cx"))||450,startY:Number($("pitchBall").getAttribute("cy"))||260};
+   $("pitchPossession").textContent=(team===0?"EV SAHİBİ":"DEPLASMAN")+" TOPA SAHİP";
    addMatchEvent(minute+"’ "+(team===0?"Ev sahibi":"Deplasman")+" atağa kalktı.");
   }else if(Math.random()<.08)addMatchEvent(minute+"’ Orta sahada top kapma mücadelesi.");
  }else{
@@ -692,12 +696,32 @@ function matchTick(){
   if(attackState.step>=attackState.total){
    const team=attackState.team,own=team===0?home:away,opp=team===0?away:home;
    const chance=Math.max(.11,Math.min(.27,.19+(own.attack-opp.defense)*.0032));
-   if(Math.random()<chance){
+   const scored=Math.random()<chance;
+   if(scored){
     goals[team]++;$(team===0?"homeScore":"awayScore").textContent=goals[team];
     const scorer=chooseScorer(team);showGoal(team,scorer,minute);
     addMatchEvent(minute+"’ ⚽ GOL! "+(team===0?"Ev sahibi":"Deplasman")+" · "+scorer.name);
-   }else addMatchEvent(minute+"’ Şut! Kaleci kurtardı veya top auta çıktı.");
-   $("pitchBall").setAttribute("cx",450);$("pitchBall").setAttribute("cy",260);$("pitchPossession").textContent="OYUN YENİDEN BAŞLIYOR";attackState=null;
+    // Gol sonrası santra: topun merkeze dönmesi yalnızca burada gerçekleşir.
+    $("pitchBall").setAttribute("cx",450);$("pitchBall").setAttribute("cy",260);
+    resetPlayerPositions();$("pitchPossession").textContent="GOL SONRASI SANTRA";
+    attackState=null;
+   }else{
+    addMatchEvent(minute+"’ Şut! Kaleci kurtardı veya savunma uzaklaştırdı.");
+    const ballX=Number($("pitchBall").getAttribute("cx"))||450;
+    const ballY=Number($("pitchBall").getAttribute("cy"))||260;
+    const counterChance=.62;
+    if(Math.random()<counterChance){
+     const counterTeam=1-team;
+     attackState={team:counterTeam,step:0,total:4+Math.floor(Math.random()*3),startX:ballX,startY:ballY};
+     $("pitchPossession").textContent=(counterTeam===0?"EV SAHİBİ":"DEPLASMAN")+" TOPU KAPTI · KONTRA ATAK";
+     addMatchEvent(minute+"’ "+(counterTeam===0?"Ev sahibi":"Deplasman")+" topu kaptı, kontra atağa çıkıyor!");
+     // Rakip takımın oyuncuları topun kazanıldığı noktaya doğru anında reaksiyon verir.
+     animateOutfield(counterTeam,ballX,ballY,18);
+    }else{
+     attackState=null;
+     $("pitchPossession").textContent="TOP OYUNDA · İKİ TAKIM YERLEŞİYOR";
+    }
+   }
   }
  }
  $("matchClock").textContent=String(Math.floor(matchElapsed/60)).padStart(2,"0")+":"+String(matchElapsed%60).padStart(2,"0")+" / "+String(Math.floor(matchDuration/60)).padStart(2,"0")+":"+String(matchDuration%60).padStart(2,"0");
