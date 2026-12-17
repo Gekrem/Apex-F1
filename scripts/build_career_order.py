@@ -2,6 +2,8 @@ import csv
 import gzip
 import io
 import json
+import re
+import unicodedata
 import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -19,6 +21,12 @@ def read_gzip_csv(filename):
     with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
         text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
         yield from csv.DictReader(text)
+
+def norm(value):
+    value = value.lower().replace("ı", "i")
+    value = unicodedata.normalize("NFD", value)
+    value = "".join(c for c in value if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]", "", value)
 
 def main():
     db = json.loads(DB_PATH.read_text(encoding="utf-8"))
@@ -61,7 +69,7 @@ def main():
                 seen.add(token)
                 clubs.append(name)
         if len(clubs) >= 2:
-            result[player_by_id[player_id]] = clubs
+            result[norm(player_by_id[player_id])] = clubs
 
     if len(result) < 1000:
         raise RuntimeError(f"Yetersiz kronolojik kariyer kaydı: {len(result)}")
