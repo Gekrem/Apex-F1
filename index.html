@@ -118,9 +118,34 @@ async function findWikiImage(name,kind){
   return image;
  }catch(e){imageCache.set(key,"");return ""}
 }
+const teamWikiTitles={
+"Barcelona":"FC Barcelona","Paris Saint-Germain":"Paris Saint-Germain F.C.","Real Madrid":"Real Madrid CF","Manchester United":"Manchester United F.C.","Chelsea":"Chelsea F.C.","Liverpool":"Liverpool F.C.","Arsenal":"Arsenal F.C.","Juventus":"Juventus FC","AC Milan":"A.C. Milan","Tottenham":"Tottenham Hotspur F.C.","Manchester City":"Manchester City F.C.","Galatasaray":"Galatasaray S.K.","Inter":"Inter Milan","Fenerbahçe":"Fenerbahçe S.K.","Bayern Münih":"FC Bayern Munich","Atletico Madrid":"Atlético Madrid","Roma":"A.S. Roma","Napoli":"S.S.C. Napoli","Borussia Dortmund":"Borussia Dortmund","Ajax":"AFC Ajax","Porto":"FC Porto","Benfica":"S.L. Benfica","Sevilla":"Sevilla FC","Valencia":"Valencia CF","Everton":"Everton F.C.","West Ham":"West Ham United F.C.","Leicester City":"Leicester City F.C.","Beşiktaş":"Beşiktaş J.K.","Newcastle United":"Newcastle United F.C.","Aston Villa":"Aston Villa F.C.","RB Leipzig":"RB Leipzig","Monaco":"AS Monaco FC","Lyon":"Olympique Lyonnais","Marseille":"Olympique de Marseille","Fiorentina":"ACF Fiorentina"
+};
+const verifiedLogoCache=new Map();
+async function findVerifiedClubLogo(name){
+ const key="verified-club-logo:"+name;
+ if(verifiedLogoCache.has(key))return verifiedLogoCache.get(key);
+ const title=teamWikiTitles[name];if(!title)return "";
+ try{
+  const stored=sessionStorage.getItem(key);if(stored){verifiedLogoCache.set(key,stored==="none"?"":stored);return stored==="none"?"":stored}
+ }catch(e){}
+ try{
+  const api="https://www.wikidata.org/w/api.php?action=wbgetentities&sites=enwiki&titles="+encodeURIComponent(title)+"&props=claims&format=json&origin=*";
+  const response=await fetch(api);if(!response.ok)throw new Error("Wikidata lookup failed");
+  const data=await response.json();
+  const entity=Object.values(data.entities||{}).find(x=>x.claims);
+  const claims=entity?.claims?.P154||[];
+  const statement=claims.find(x=>x.rank==="preferred"&&x.mainsnak?.datavalue?.value?.["entity-type"]!=="")||claims.find(x=>x.mainsnak?.datavalue?.value);
+  const filename=statement?.mainsnak?.datavalue?.value;
+  const src=filename?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(filename)+"?width=180":"";
+  verifiedLogoCache.set(key,src);
+  try{sessionStorage.setItem(key,src||"none")}catch(e){}
+  return src;
+ }catch(e){verifiedLogoCache.set(key,"");return ""}
+}
 function loadClubLogo(el,name){
  el.classList.remove("has-image");el.textContent=name.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
- findWikiImage(name,"club").then(src=>{if(!src||!el.isConnected)return;const img=document.createElement("img");img.className="team-logo";img.alt=name+" logosu";img.loading="lazy";img.src=src;img.onerror=()=>{img.remove();el.classList.remove("has-image")};el.textContent="";el.appendChild(img);el.classList.add("has-image")});
+ findVerifiedClubLogo(name).then(src=>{if(!src||!el.isConnected)return;const img=document.createElement("img");img.className="team-logo";img.alt=name+" resmî kulüp logosu";img.loading="lazy";img.src=src;img.onerror=()=>{img.remove();el.classList.remove("has-image");el.textContent=name.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase()};el.textContent="";el.appendChild(img);el.classList.add("has-image")});
 }
 function renderAnswerGallery(r,preferred){
  const gallery=$("answerGallery");gallery.innerHTML="";
