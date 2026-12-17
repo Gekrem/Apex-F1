@@ -456,6 +456,7 @@ function renderAnswerGallery(r,preferred){
   findWikiImage(name,"player").then(src=>{if(!src||!card.isConnected)return;const img=document.createElement("img");img.alt=name;img.loading="lazy";img.src=src;img.onerror=()=>img.remove();card.replaceChild(img,fallback)});
  });
 }
+// Keep this normalization aligned with scripts/validate_player_db.py and career-order.json.
 function norm(s){return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
 let playerDb=false,playerIndex=new Map(),playerMeta=new Map(),clubNameSet=new Set(),activeRounds=[];
 let searchEntries=[],currentValidNames=[],currentValidSet=new Set();
@@ -508,7 +509,7 @@ playerIndex=new Map();
 for(const p of data.players){
  const key=norm(p.name);
  if(!playerIndex.has(key))playerIndex.set(key,[]);
- playerIndex.get(key).push(new Set(p.clubs.map(norm)));playerMeta.set(key,{name:p.name,clubs:p.clubs});
+ playerIndex.get(key).push(new Set(p.clubs.map(norm)));if(!playerMeta.has(key))playerMeta.set(key,{name:p.name,clubs:p.clubs});
 }
 
 const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié","Ederson":"Ederson Santana de Moraes","George Hagi":"Gheorghe Hagi","Gica Hagi":"Gheorghe Hagi","Elvir Baljic":"Elvir Baljić","Flavio Conceicao":"Flávio Conceição","Flávio da Conceição":"Flávio Conceição"};
@@ -557,7 +558,7 @@ async function ensureSquadDatabase(){
    const key=norm(p.name);if(!key)continue;
    if(!nextIndex.has(key))nextIndex.set(key,[]);
    nextIndex.get(key).push(new Set(p.clubs.map(norm)));
-   nextMeta.set(key,{name:p.name,clubs:p.clubs});
+   if(!nextMeta.has(key))nextMeta.set(key,{name:p.name,clubs:p.clubs});
   }
   if(nextIndex.size<10000)throw new Error("Oyuncu kayıtları doğrulanamadı.");
   const names=[...new Set(data.players.filter(p=>p&&typeof p.name==="string").map(p=>p.name))];

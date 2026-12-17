@@ -13,12 +13,14 @@
 
 ## Oyuncu veritabanı
 
-Ana veri dosyası `players-db.json` dosyasıdır. Son doğrulanan sürümde 27.478 oyuncu ve 796 kulüp bulunuyordu. Veriler, kaydedilmiş üst düzey maç katılımlarına dayanan Transfermarkt veri setinden ve kaynak bağlantıları eklenmiş tarihsel oyuncu takviyelerinden oluşturulur.
+Ana veri dosyası `players-db.json` dosyasıdır. Son doğrulanan sürümde 27.481 oyuncu ve 796 kulüp bulunuyordu. Veriler, kaydedilmiş üst düzey maç katılımlarına dayanan Transfermarkt veri setinden ve kaynak bağlantıları eklenmiş tarihsel oyuncu takviyelerinden oluşturulur.
 
 - Her oyuncu kaydı bir kulüp geçmişi içerir.
 - Tarihsel takviyeler `legacy-player-overrides.json` dosyasında kaynak URL'leriyle tutulur.
 - `scripts/validate_player_db.py`, oyuncu/kulüp bütünlüğünü ve oyundaki bütün tanımlı cevapları denetler.
 - Veritabanı oluşturma betiği `scripts/build_player_db.py` içindedir. Tam veri setini yeniden indirdiği için otomatik yayın akışında çalıştırılmaz; bilinçli bir veri yenilemesinde elle çalıştırılır.
+
+Kronolojik kariyer modu, aynı normalize edilmiş ada sahip birden fazla futbolcunun geçmişlerini birbirine karıştırmamak için bu kayıtları hariç tutar. Son mevcut kariyer indeksinde 12.812 benzersiz oyuncu bulunur.
 
 ## Yerel çalıştırma
 
@@ -37,6 +39,8 @@ Ardından `http://localhost:8000` adresini aç.
 3. Yayınlanan ana sayfa `index.html` dosyasıdır.
 
 ## Otomatik doğrulama
+
+İsim normalizasyonu doğrulaması, tarayıcıdaki arama mantığıyla aynı ASCII anahtar üretimini kullanır; aksanlı ve özel harfli adlarda kariyer anahtarlarının farklılaşmasını önler.
 
 `.github/workflows/validate-player-db.yml`, oyun arayüzü veya oyuncu verisi değiştiğinde `scripts/validate_player_db.py` testini çalıştırır. Test; oyuncu kimliklerini, kulüp referanslarını, tarihsel takviyeleri, takım eşleştirmelerini ve her turdaki cevap adaylarını kontrol eder.
 

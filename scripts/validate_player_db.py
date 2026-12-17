@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def norm(value):
     value = unicodedata.normalize("NFD", str(value).lower().replace("ı", "i"))
-    return "".join(ch for ch in value if not unicodedata.combining(ch) and ch.isalnum())
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]", "", value)
 
 
 def fail(errors):
@@ -21,6 +22,7 @@ def fail(errors):
 
 
 data = json.loads((ROOT / "players-db.json").read_text(encoding="utf-8"))
+career_data = json.loads((ROOT / "career-order.json").read_text(encoding="utf-8"))
 overrides = json.loads((ROOT / "legacy-player-overrides.json").read_text(encoding="utf-8"))
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 errors = []
@@ -34,6 +36,28 @@ if len({p.get("id") for p in players}) != len(players):
 if len(set(clubs)) != len(clubs):
     errors.append("duplicate club names found")
 club_set = set(clubs)
+
+# Career mode must load a complete, collision-safe chronological index.
+career_players = career_data.get("players", {})
+if not isinstance(career_players, dict):
+    errors.append("career-order.json players must be an object")
+    career_players = {}
+if career_data.get("playerCount") != len(career_players):
+    errors.append("career-order.json playerCount does not match its records")
+if len(career_players) < 1000:
+    errors.append("career-order.json contains fewer than 1,000 players")
+normalized_name_counts = defaultdict(int)
+for player in players:
+    normalized_name_counts[norm(player.get("name", ""))] += 1
+for name_key, history in career_players.items():
+    if normalized_name_counts.get(name_key, 0) != 1:
+        errors.append(f"career history key is missing or ambiguous in players-db.json: {name_key}")
+    if not isinstance(history, list) or len(history) < 2:
+        errors.append(f"career history needs at least two clubs: {name_key}")
+    else:
+        for club in history:
+            if club not in club_set:
+                errors.append(f"{name_key}: career club '{club}' is not in the club catalogue")
 for player in players:
     if not player.get("name") or not player.get("name").strip():
         errors.append(f"empty player name for id {player.get('id')}")
