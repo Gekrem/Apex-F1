@@ -296,7 +296,7 @@ function renderAnswerGallery(r,preferred){
  });
 }
 function norm(s){return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
-let playerDb=false,playerIndex=new Map(),clubNameSet=new Set(),activeRounds=[];
+let playerDb=false,playerIndex=new Map(),playerMeta=new Map(),clubNameSet=new Set(),activeRounds=[];
 let searchEntries=[],currentValidNames=[],currentValidSet=new Set();
 let allPlayers=[...new Set(rounds.flatMap(r=>r.answers))];
 const teamAliases={
@@ -421,12 +421,12 @@ function buildSquadUI(){
 }
 function selectSquadPlayer(team,index,name,input,rating,list){
  const records=playerDb?playerIndex.get(norm(name)):null;
- const p=records?.length?{name,clubs:[...records[0]]}:null;
+ const p=records?.length?playerMeta.get(norm(name)):null;
  if(!p){input.setCustomValidity("Oyuncu veritabanında doğrulanamadı.");input.reportValidity();return}
  const duplicate=squads[team].some((x,i)=>i!==index&&x&&norm(x.name)===norm(name));
  if(duplicate){input.setCustomValidity("Aynı oyuncu kadroda iki kez kullanılamaz.");input.reportValidity();return}
  input.setCustomValidity("");input.value=name;
- const clubs=records.flatMap(set=>[...set]);const unique=[...new Set(clubs)];
+ const unique=p.clubs;
  const player={name,clubs:unique,rating:playerRating({name,clubs:unique})};
  squads[team][index]=player;rating.textContent=player.rating;list.classList.remove("open");updateSquadSummary();
 }
