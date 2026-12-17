@@ -206,6 +206,14 @@ function renderSuggestions(){
 }
 async function startGame(){try{if(!playerDb){$('startBtn').disabled=true;$('startBtn').textContent='VERİTABANI YÜKLENİYOR...';const response=await fetch('./players-db.json',{cache:'no-store'});if(!response.ok)throw new Error('Oyuncu veritabanı henüz hazır değil.');const data=await response.json();if(!Number.isInteger(data.playerCount)||data.playerCount<10000||!Array.isArray(data.players)||data.players.length!==data.playerCount||!Array.isArray(data.clubs))throw new Error('Oyuncu veritabanı doğrulaması başarısız.');clubNameSet=new Set(data.clubs.map(norm));
 playerIndex=new Map(data.players.map(p=>[norm(p.name),new Set(p.clubs.map(norm))]));
+const historicalClubCorrections={
+ "Goran Pandev":["Inter Milan"],
+ "Emre Belözoglu":["Galatasaray","Inter Milan"]
+};
+for(const [player,clubs] of Object.entries(historicalClubCorrections)){
+ const set=playerIndex.get(norm(player));
+ if(set)clubs.forEach(club=>set.add(norm(club)));
+}
 const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié"};
 for(const [alias,canonical] of Object.entries(answerAliases)){const clubs=playerIndex.get(norm(canonical));if(clubs)playerIndex.set(norm(alias),clubs)}
 allPlayers=[...new Set([...data.players.map(p=>p.name),...Object.keys(answerAliases)])];
