@@ -60,10 +60,12 @@
       "name": "Gianluca Zambrotta",
       "clubs": [
         "Juventus FC",
-        "FC Barcelona"
+        "FC Barcelona",
+        "AC Milan"
       ],
       "sources": [
-        "https://www.uefa.com/newsfiles/461350.pdf"
+        "https://www.uefa.com/newsfiles/461350.pdf",
+        "https://www.fcbarcelona.com/en/football/barca-legends/players/1082626/zambrotta"
       ]
     },
     {
@@ -300,6 +302,500 @@
       "sources": [
         "https://www.realmadrid.com/en-US/the-club/history/football-legends/danilo-luiz-da-silva",
         "https://www.uefa.com/uefachampionsleague/news/021f-0e8ffa084528-97bbd8a554ce-1000--real-madrid-sign-defender-danilo-from-porto/"
+      ]
+    },
+    {
+      "name": "Zlatan Ibrahimović",
+      "clubs": [
+        "FC Barcelona",
+        "Inter Milan",
+        "Juventus FC",
+        "AFC Ajax"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/news/3529773/ibrahimovic-calls-time-on-his-playing-career/amp",
+        "https://players.fcbarcelona.com/en/player/403-ibrahimovic-zlatan-ibrahimovic"
+      ]
+    },
+    {
+      "name": "David Beckham",
+      "clubs": [
+        "Manchester United",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.davidbeckham.com/about",
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/david-robert-joseph-beckham"
+      ]
+    },
+    {
+      "name": "Arjen Robben",
+      "clubs": [
+        "Chelsea FC",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.chelseafc.com/en/arjen-robben"
+      ]
+    },
+    {
+      "name": "Ricardo Carvalho",
+      "clubs": [
+        "Chelsea FC",
+        "FC Porto"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/01e8-0e751776a47b-d01a62a83748-1000--madrid-sign-carvalho-from-chelsea/",
+        "https://www.uefa.com/uefachampionsleague/news/019f-0e6af8dd6362-f3084643f318-1000--chelsea-get-ricardo-carvalho/"
+      ]
+    },
+    {
+      "name": "Xabi Alonso",
+      "clubs": [
+        "Liverpool FC"
+      ],
+      "sources": [
+        "https://www.liverpoolfc.com/info/xabi-alonso",
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/xabier-alonso-olano"
+      ]
+    },
+    {
+      "name": "Mark van Bommel",
+      "clubs": [
+        "FC Barcelona",
+        "Bayern Munich",
+        "AC Milan"
+      ],
+      "sources": [
+        "https://www.skysports.com/football/player/6382/mark-van-bommel"
+      ]
+    },
+    {
+      "name": "Luka Modrić",
+      "clubs": [
+        "Tottenham Hotspur"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0200-0e7ed2bad367-0a558c7018c0-1000--modric-completes-move-to-madrid/",
+        "https://www.tottenhamhotspur.com/news/1009169/spurs-and-croatia-a-special-connection"
+      ]
+    },
+    {
+      "name": "Rafael van der Vaart",
+      "clubs": [
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.tottenhamhotspur.com/the-club/history/legends/rafael-van-der-vaart/?mobile=true"
+      ]
+    },
+    {
+      "name": "Yaya Touré",
+      "clubs": [
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.mancity.com/mancitylegends/toure-yaya"
+      ]
+    },
+    {
+      "name": "Sergio Agüero",
+      "clubs": [
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/news/2416373"
+      ]
+    },
+    {
+      "name": "Carlos Tevez",
+      "clubs": [
+        "Manchester United",
+        "West Ham United"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/025a-0ea8ede58942-8a91a402d867-1000--juventus-bolster-attacking-options-with-tevez-deal/",
+        "https://www.mufcinfo.com/manupag/a-z_player_archive/a-z_player_archive_pages/player_profile_sql.php?sel_surname=tevez_carlos"
+      ]
+    },
+    {
+      "name": "Samuel Eto'o",
+      "clubs": [
+        "Inter Milan"
+      ],
+      "sources": [
+        "https://www.inter.it/en/club/hall-of-fame/samuel-etoo"
+      ]
+    },
+    {
+      "name": "Cesc Fàbregas",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.premierleague.com/en/news/4778585/cesc-fabregas-joins-the-premier-league-hall-of-fame",
+        "https://www.fcbarcelona.com/en/football/first-team/news/3564437/cesc-fabregas-calls-time-on-his-playing-career"
+      ]
+    },
+    {
+      "name": "Alex Song",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.arsenal.com/men/alexandre-song-aGO2K0m4Yx0B"
+      ]
+    },
+    {
+      "name": "Steve McManaman",
+      "clubs": [
+        "Liverpool FC",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/steven-mcmanaman",
+        "https://www.liverpoolfc.com/steve-mcmanaman"
+      ]
+    },
+    {
+      "name": "Michael Owen",
+      "clubs": [
+        "Liverpool FC",
+        "Real Madrid",
+        "Newcastle United"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/michael-owen",
+        "https://www.liverpoolfc.com/michael-owen"
+      ]
+    },
+    {
+      "name": "Álvaro Arbeloa",
+      "clubs": [
+        "Liverpool FC"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/alvaro-arbeloa-coca"
+      ]
+    },
+    {
+      "name": "Nuri Sahin",
+      "clubs": [
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.liverpoolfc.com/info/nuri-sahin",
+        "https://www.fotmob.com/players/27365/nuri-sahin"
+      ]
+    },
+    {
+      "name": "Maxwell",
+      "clubs": [
+        "Inter Milan"
+      ],
+      "sources": [
+        "https://www.uefa.com/news/01f9-0e7b80fe7bc9-05ea806a7d23-1000--psg-tempt-maxwell-from-barcelona/"
+      ]
+    },
+    {
+      "name": "Emmanuel Adebayor",
+      "clubs": [
+        "Arsenal FC",
+        "Manchester City"
+      ],
+      "sources": [
+        "https://www.premierleague.com/en/news/3118364",
+        "https://www.arsenal.com/men/emmanuel-adebayor-apaj47r6sI6Z"
+      ]
+    },
+    {
+      "name": "Samir Nasri",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.fotmob.com/players/26181/samir-nasri",
+        "https://www.mancity.com/news/mens/samir-nasri-retires-63768277"
+      ]
+    },
+    {
+      "name": "Gaël Clichy",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/01f3-0e78d101eb75-e6279e09c8c3-1000--city-complete-clichy-capture-from-arsenal/"
+      ]
+    },
+    {
+      "name": "Kolo Touré",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.liverpoolfc.com/kolo-toure"
+      ]
+    },
+    {
+      "name": "Antonio Cassano",
+      "clubs": [
+        "Associazione Sportiva Roma",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.asroma.com/en/news/54390/cassano-announces-retirement",
+        "https://www.sampdoria.it/en/player/201617-antonio-cassano-2/"
+      ]
+    },
+    {
+      "name": "Walter Samuel",
+      "clubs": [
+        "Associazione Sportiva Roma",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0254-0d7b3741289e-955e44beaced-1000--samuel-moving-to-madrid/"
+      ]
+    },
+    {
+      "name": "Emerson",
+      "clubs": [
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://as.com/futbol/fotorrelato/futbolistas-que-jugaron-en-la-roma-y-en-el-real-madrid-f202610-f/?outputType=amp"
+      ]
+    },
+    {
+      "name": "Pepe",
+      "clubs": [
+        "FC Porto",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/kepler-laveran-lima-ferreira"
+      ]
+    },
+    {
+      "name": "Ederson Santana de Moraes",
+      "clubs": [
+        "Manchester City",
+        "SL Benfica"
+      ],
+      "sources": [
+        "https://www.mancity.com/news/first-team/first-team-news/2017/june/ederson-joins-manchester-city-benfica"
+      ]
+    },
+    {
+      "name": "Júlio Baptista",
+      "clubs": [
+        "Sevilla FC",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.mlssoccer.com/players/julio-baptista/",
+        "https://www.uefa.com/uefachampionsleague/news/01ab-0ea7edd3e580-d99de444e590-1000--madrid-bring-in-baptista/"
+      ]
+    },
+    {
+      "name": "José Antonio Reyes",
+      "clubs": [
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.uefa.com/news-media/news/0252-0f8e6c376e14-abb4d427f046-1000--european-football-mourns-jose-antonio-reyes/"
+      ]
+    },
+    {
+      "name": "David Villa",
+      "clubs": [
+        "Valencia CF"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/news/3925512/david-villa/amp",
+        "https://players.fcbarcelona.com/en/player/931-villa-david-villa-sanchez"
+      ]
+    },
+    {
+      "name": "Jordi Alba",
+      "clubs": [
+        "Valencia CF"
+      ],
+      "sources": [
+        "https://www.laliga.com/en-US/news/the-players-who-have-starred-at-both-fc-barcelona-and-valencia-cf"
+      ]
+    },
+    {
+      "name": "Tim Howard",
+      "clubs": [
+        "Manchester United"
+      ],
+      "sources": [
+        "https://www.nbcsports.com/pressbox/bios/tim-howard/"
+      ]
+    },
+    {
+      "name": "Rio Ferdinand",
+      "clubs": [
+        "West Ham United"
+      ],
+      "sources": [
+        "https://www.premierleague.com/en/news/4406979/hof-inductee-rio-ferdinand",
+        "https://www.whufc.com/en/news/rio-ferdinand-i-felt-something-different-west-ham-academy-player"
+      ]
+    },
+    {
+      "name": "Michael Carrick",
+      "clubs": [
+        "West Ham United",
+        "Tottenham Hotspur"
+      ],
+      "sources": [
+        "https://www.premierleague.com/en/news/3124116/hall-of-fame-2025-nominee-michael-carrick"
+      ]
+    },
+    {
+      "name": "Nicolas Anelka",
+      "clubs": [
+        "Chelsea FC",
+        "Fenerbahce",
+        "Paris Saint-Germain",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.fff.fr/equipe-nationale/joueur/9782-anelka-nicolas/fiche.html"
+      ]
+    },
+    {
+      "name": "Miroslav Stoch",
+      "clubs": [
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://www.premierleague.com/en/players/56915/miroslav-stoch/career",
+        "https://www.uefa.com/uefachampionsleague/news/01e6-0e74b250ed44-f73be708a410-1000--stoch-joins-fenerbahce/"
+      ]
+    },
+    {
+      "name": "Ricardo Quaresma",
+      "clubs": [
+        "Inter Milan"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefaeuropaleague/news/01e6-0e74b3826f98-040978bc4bd1-1000--besiktas-take-chance-on-quaresma/",
+        "https://bjk.com.tr/en/news/27970/quaresma_at_besiktas.html"
+      ]
+    },
+    {
+      "name": "Emmanuel Eboué",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.galatasaray.org/haber/gs-sportif-a-s/emmanuel-eboue-galatasarayda/10562"
+      ]
+    },
+    {
+      "name": "Karim Benzema",
+      "clubs": [
+        "Olympique Lyon"
+      ],
+      "sources": [
+        "https://www.fff.fr/equipe-nationale/joueur/8732-benzema-karim/fiche.html"
+      ]
+    },
+    {
+      "name": "Mahamadou Diarra",
+      "clubs": [
+        "Olympique Lyon",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0257-0de6b30ce5a6-babc10de2a7c-1000--diarra-completes-madrid-switch/"
+      ]
+    },
+    {
+      "name": "Gerard Piqué",
+      "clubs": [
+        "Manchester United"
+      ],
+      "sources": [
+        "https://www.uefa.com/news-media/news/01cd-0e6f6c1b84d0-8f2468ac2c20-1000--pique-plumps-for-barcelona-return/"
+      ]
+    },
+    {
+      "name": "Ashley Cole",
+      "clubs": [
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.chelseafc.com/en/news/article/from-west-to-north-london--the-arsenal-and-chelsea-connections-"
+      ]
+    },
+    {
+      "name": "Fernando Torres",
+      "clubs": [
+        "Liverpool FC"
+      ],
+      "sources": [
+        "https://www.liverpoolfc.com/fernando-torres"
+      ]
+    },
+    {
+      "name": "Raúl Meireles",
+      "clubs": [
+        "Liverpool FC"
+      ],
+      "sources": [
+        "https://www.liverpoolfc.com/info/raul-meireles"
+      ]
+    },
+    {
+      "name": "Joe Cole",
+      "clubs": [
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://www.liverpoolfc.com/news/announcements/325050-joe-cole-announces-retirement"
+      ]
+    },
+    {
+      "name": "Hamit Altintop",
+      "clubs": [
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/01ff-0e7e638ad59d-c29f883bdf0f-1000--altintop-leaves-madrid-to-join-galatasaray/"
+      ]
+    },
+    {
+      "name": "James Milner",
+      "clubs": [
+        "Newcastle United",
+        "Aston Villa"
+      ],
+      "sources": [
+        "https://www.premierleague.com/en/news/4672466/milner-retires-after-setting-record-for-premier-league-appearances/"
+      ]
+    },
+    {
+      "name": "Emre Belözoglu",
+      "clubs": [
+        "Galatasaray",
+        "Inter Milan"
+      ],
+      "sources": [
+        "https://www.inter.it/en/archivio_giocatore/G0721",
+        "https://www.tff.org/Resources/TFF/Documents/2-95%20Ingilizce.pdf#page=31"
+      ]
+    },
+    {
+      "name": "Goran Pandev",
+      "clubs": [
+        "Inter Milan"
+      ],
+      "sources": [
+        "https://www.fotmob.com/players/25597/goran-pandev"
       ]
     }
   ]
