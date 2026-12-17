@@ -886,51 +886,17 @@ buildSquadUI();initManagerSelectors();
 let careerRounds=[],careerRoundIndex=0,careerScore=0,careerCurrent=null,careerRevealed=0,careerLocked=false;
 function careerShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let careerTransferIndex=null,careerTransferPromise=null;
-function parseCareerCsv(text){
- const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<text.length;i++){
-  const c=text[i];
-  if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}
-  else if(c==='"')quoted=true;
-  else if(c===","){row.push(field);field=""}
-  else if(c==="\n"){row.push(field);rows.push(row);row=[];field=""}
-  else if(c!=="\r")field+=c;
- }
- if(field.length||row.length){row.push(field);rows.push(row)}
- return rows;
-}
 async function loadCareerTransferIndex(){
  if(careerTransferIndex)return careerTransferIndex;
  if(careerTransferPromise)return careerTransferPromise;
  careerTransferPromise=(async()=>{
-  const url="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz";
-  const response=await fetch(url,{mode:"cors",cache:"force-cache"});
-  if(!response.ok)throw new Error("Transfermarkt transfer verisi alınamadı (HTTP "+response.status+").");
-  if(!("DecompressionStream" in window))throw new Error("Bu tarayıcı sıkıştırılmış kariyer verisini açamıyor.");
-  const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
-  const csv=await new Response(stream).text();
-  const rows=parseCareerCsv(csv);
-  if(rows.length<1000)throw new Error("Transfer geçmişi verisi eksik görünüyor.");
-  const headers=rows.shift(),col=Object.fromEntries(headers.map((h,i)=>[h,i]));
-  for(const key of ["player_name","transfer_date","from_club_name","to_club_name"])if(!(key in col))throw new Error("Transfer verisinde "+key+" alanı bulunamadı.");
-  const grouped=new Map();
-  for(const r of rows){
-   const name=r[col.player_name],date=r[col.transfer_date],from=r[col.from_club_name],to=r[col.to_club_name];
-   if(!name||!date||(!from&&!to))continue;
-   const key=norm(name);if(!key)continue;
-   if(!grouped.has(key))grouped.set(key,{name,transfers:[]});
-   grouped.get(key).transfers.push({date,from,to});
-  }
-  const ordered=new Map();
-  for(const [key,item] of grouped){
-   item.transfers.sort((a,b)=>a.date.localeCompare(b.date));
-   const clubs=[];
-   const add=name=>{if(name&&!clubs.some(x=>norm(x)===norm(name)))clubs.push(name)};
-   item.transfers.forEach((t,i)=>{if(i===0)add(t.from);add(t.to)});
-   if(clubs.length>=2)ordered.set(key,{name:item.name,clubs});
-  }
-  if(ordered.size<1000)throw new Error("Kronolojik kariyer kayıtları doğrulanamadı.");
-  careerTransferIndex=ordered;return ordered;
+  const response=await fetch("./career-order.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Hazır kronolojik kariyer dosyası henüz yayınlanmadı (HTTP "+response.status+").");
+  const data=await response.json();
+  if(!data||!data.players||typeof data.players!=="object"||Object.keys(data.players).length<1000)throw new Error("Kronolojik kariyer dosyası eksik veya bozuk.");
+  careerTransferIndex=new Map(Object.entries(data.players).map(([key,clubs])=>[key,{clubs:Array.isArray(clubs)?clubs:[]}]).filter(([,p])=>p.clubs.length>=2));
+  if(careerTransferIndex.size<1000)throw new Error("Kronolojik kariyer kayıtları doğrulanamadı.");
+  return careerTransferIndex;
  })();
  try{return await careerTransferPromise}finally{careerTransferPromise=null}
 }
