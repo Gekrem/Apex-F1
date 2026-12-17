@@ -281,7 +281,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="career-feedback" id="careerFeedback" aria-live="polite"></div>
   <div class="career-after hidden" id="careerAfter"><div><strong id="careerResultTitle">DOĞRU!</strong><p id="careerResultText"></p></div><button class="primary" id="careerNext" type="button">SONRAKİ OYUNCU →</button></div>
  </div>
- <p class="career-footnote">Takım ipuçları oyuncu veritabanındaki kariyer kayıtlarından seçilir. İpucu sırası kronolojik değildir.</p>
+ <p class="career-footnote">Takımlar Transfermarkt transfer tarihleriyle ilk takımdan son takıma kronolojik sıralanır.</p>
 </div>
 </section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-builder-layout"><div class="squad-grid" id="squadGrid"></div><aside class="squad-presets"><h3>HAZIR TAKIMLAR</h3><p>Hazır ilk 11'i yükle veya teknik direktörünü seçerek kadronu hızlıca oluştur.</p>
 <div class="preset-team"><label for="presetHome">TAKIM 1 · EV SAHİBİ</label><select id="presetHome"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerHome">TEKNİK DİREKTÖR</label><select id="managerHome"></select><div class="preset-manager-info" id="managerHomeInfo"></div><button class="preset-load" type="button" id="loadHomePreset">TAKIM 1'E YÜKLE</button></div>
@@ -885,12 +885,63 @@ buildSquadUI();initManagerSelectors();
 /* Career Path mode */
 let careerRounds=[],careerRoundIndex=0,careerScore=0,careerCurrent=null,careerRevealed=0,careerLocked=false;
 function careerShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let careerTransferIndex=null,careerTransferPromise=null;
+function parseCareerCsv(text){
+ const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}
+  else if(c==='"')quoted=true;
+  else if(c===","){row.push(field);field=""}
+  else if(c==="\\n"){row.push(field);rows.push(row);row=[];field=""}
+  else if(c!=="\\r")field+=c;
+ }
+ if(field.length||row.length){row.push(field);rows.push(row)}
+ return rows;
+}
+async function loadCareerTransferIndex(){
+ if(careerTransferIndex)return careerTransferIndex;
+ if(careerTransferPromise)return careerTransferPromise;
+ careerTransferPromise=(async()=>{
+  const url="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz";
+  const response=await fetch(url,{mode:"cors",cache:"force-cache"});
+  if(!response.ok)throw new Error("Transfermarkt transfer verisi alınamadı (HTTP "+response.status+").");
+  if(!("DecompressionStream" in window))throw new Error("Bu tarayıcı sıkıştırılmış kariyer verisini açamıyor.");
+  const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
+  const csv=await new Response(stream).text();
+  const rows=parseCareerCsv(csv);
+  if(rows.length<1000)throw new Error("Transfer geçmişi verisi eksik görünüyor.");
+  const headers=rows.shift(),col=Object.fromEntries(headers.map((h,i)=>[h,i]));
+  for(const key of ["player_name","transfer_date","from_club_name","to_club_name"])if(!(key in col))throw new Error("Transfer verisinde "+key+" alanı bulunamadı.");
+  const grouped=new Map();
+  for(const r of rows){
+   const name=r[col.player_name],date=r[col.transfer_date],from=r[col.from_club_name],to=r[col.to_club_name];
+   if(!name||!date||(!from&&!to))continue;
+   const key=norm(name);if(!key)continue;
+   if(!grouped.has(key))grouped.set(key,{name,transfers:[]});
+   grouped.get(key).transfers.push({date,from,to});
+  }
+  const ordered=new Map();
+  for(const [key,item] of grouped){
+   item.transfers.sort((a,b)=>a.date.localeCompare(b.date));
+   const clubs=[];
+   const add=name=>{if(name&&!clubs.some(x=>norm(x)===norm(name)))clubs.push(name)};
+   item.transfers.forEach((t,i)=>{if(i===0)add(t.from);add(t.to)});
+   if(clubs.length>=2)ordered.set(key,{name:item.name,clubs});
+  }
+  if(ordered.size<1000)throw new Error("Kronolojik kariyer kayıtları doğrulanamadı.");
+  careerTransferIndex=ordered;return ordered;
+ })();
+ try{return await careerTransferPromise}finally{careerTransferPromise=null}
+}
 async function startCareerMode(){
- const start=$("careerFeedback");start.textContent="Oyuncu veritabanı yükleniyor…";start.className="career-feedback";
- try{await ensureSquadDatabase()}catch(e){start.textContent="Veritabanı yüklenemedi: "+e.message;start.className="career-feedback bad";return}
- const eligible=[...playerMeta.values()].filter(p=>Array.isArray(p.clubs)&&new Set(p.clubs).size>=2);
- careerRounds=careerShuffle(eligible).slice(0,10).map(p=>({name:p.name,clubs:careerShuffle([...new Set(p.clubs)])}));
- careerRoundIndex=0;careerScore=0;$("careerScore").textContent="0";$("careerAfter").classList.add("hidden");renderCareerRound();
+ const start=$("careerFeedback");start.textContent="Kariyer ve transfer tarihleri yükleniyor…";start.className="career-feedback";
+ try{await ensureSquadDatabase();const history=await loadCareerTransferIndex();
+  const eligible=[...history.entries()].filter(([key,p])=>playerMeta.has(key)&&p.clubs.length>=2);
+  if(eligible.length<10)throw new Error("Yeterli sayıda kronolojik kariyer kaydı bulunamadı.");
+  careerRounds=careerShuffle(eligible).slice(0,10).map(([key,p])=>({name:playerMeta.get(key).name,clubs:p.clubs}));
+  careerRoundIndex=0;careerScore=0;$("careerScore").textContent="0";$("careerAfter").classList.add("hidden");renderCareerRound();
+ }catch(e){start.textContent="Kronolojik kariyer verisi yüklenemedi: "+e.message;start.className="career-feedback bad";console.error("Kariyer yolu veri hatası:",e)}
 }
 function renderCareerRound(){
  careerCurrent=careerRounds[careerRoundIndex];careerRevealed=Math.min(2,careerCurrent.clubs.length);careerLocked=false;
