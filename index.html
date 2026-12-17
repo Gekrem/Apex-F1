@@ -333,6 +333,32 @@ makeRound("Borussia Dortmund","Real Madrid","BVB","RMA",["Jude Bellingham","Achr
 ];
 let order=[],idx=0,score=0,seconds=25,clock=null,locked=false,hinted=false;
 function shuffleIndices(length){const values=Array.from({length},(_,i)=>i);for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]];}return values;}
+function buildDiverseRoundOrder(pool){
+ const shuffled=shuffleIndices(pool.length).map(i=>i);
+ const selected=[],usedTeams=new Set();
+ for(const index of shuffled){
+  if(selected.length>=10)break;
+  const r=pool[index];
+  if(usedTeams.has(norm(r.a))||usedTeams.has(norm(r.b)))continue;
+  selected.push(index);usedTeams.add(norm(r.a));usedTeams.add(norm(r.b));
+ }
+ if(selected.length<10){
+  const remaining=shuffled.filter(i=>!selected.includes(i));
+  const counts=new Map();
+  for(const i of selected){for(const team of [pool[i].a,pool[i].b])counts.set(norm(team),(counts.get(norm(team))||0)+1)}
+  while(selected.length<10&&remaining.length){
+   remaining.sort((ia,ib)=>{
+    const score=i=>(counts.get(norm(pool[i].a))||0)+(counts.get(norm(pool[i].b))||0);
+    return score(ia)-score(ib)||Math.random()-.5;
+   });
+   const i=remaining.shift();selected.push(i);
+   for(const team of [pool[i].a,pool[i].b])counts.set(norm(team),(counts.get(norm(team))||0)+1);
+  }
+ }
+ return selected;
+}
+let usedCorrectPlayers=new Set();
+
 const $=id=>document.getElementById(id);
 const imageCache=new Map();
 async function findWikiImage(name,kind){
@@ -460,11 +486,11 @@ for(const name of allPlayers){
 }
 entries.sort();
 searchEntries=entries.filter((entry,i)=>i===0||entry!==entries[i-1]);
-playerDb=true;$('startBtn').textContent='OYUNA BAŞLA →'}activeRounds=rounds.filter(r=>allPlayers.some(name=>playerHasBoth(name,r)));if(activeRounds.length<10)throw new Error('Doğrulanmış eşleşme sayısı 10 turun altında.');order=shuffleIndices(activeRounds.length);idx=0;score=0;$('score').textContent=score;$('start').classList.add('hidden');$('play').classList.remove('hidden');$('endModal').classList.remove('open');loadRound()}catch(error){$('startBtn').disabled=false;$('startBtn').textContent='TEKRAR DENE';alert(error.message)}}
-function loadRound(){if(idx>=10){finish();return}locked=false;hinted=false;seconds=25;const r=activeRounds[order[idx]];currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r));currentValidSet=new Set(currentValidNames.map(norm));$('round').textContent=(idx+1)+' / 10';$('seconds').textContent=seconds;$('team1').textContent=r.a;$('team2').textContent=r.b;loadClubLogo($('crest1'),r.a);loadClubLogo($('crest2'),r.b);$('answerGallery').innerHTML='';$('answer').value='';hideSuggestions();$('answer').disabled=false;$('submit').disabled=false;$('feedback').textContent='';$('feedback').className='feedback';$('after').classList.remove('show');$('hint').disabled=false;$('timer').style.width='100%';$('answer').focus();clearInterval(clock);clock=setInterval(tick,1000)}
+playerDb=true;$('startBtn').textContent='OYUNA BAŞLA →'}activeRounds=rounds.filter(r=>allPlayers.some(name=>playerHasBoth(name,r)));if(activeRounds.length<10)throw new Error('Doğrulanmış eşleşme sayısı 10 turun altında.');order=buildDiverseRoundOrder(activeRounds);usedCorrectPlayers=new Set();idx=0;score=0;$('score').textContent=score;$('start').classList.add('hidden');$('play').classList.remove('hidden');$('endModal').classList.remove('open');loadRound()}catch(error){$('startBtn').disabled=false;$('startBtn').textContent='TEKRAR DENE';alert(error.message)}}
+function loadRound(){if(idx>=10){finish();return}locked=false;hinted=false;seconds=25;const r=activeRounds[order[idx]];currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r)&&!usedCorrectPlayers.has(norm(name)));if(!currentValidNames.length){currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r))}currentValidSet=new Set(currentValidNames.map(norm));$('round').textContent=(idx+1)+' / 10';$('seconds').textContent=seconds;$('team1').textContent=r.a;$('team2').textContent=r.b;loadClubLogo($('crest1'),r.a);loadClubLogo($('crest2'),r.b);$('answerGallery').innerHTML='';$('answer').value='';hideSuggestions();$('answer').disabled=false;$('submit').disabled=false;$('feedback').textContent='';$('feedback').className='feedback';$('after').classList.remove('show');$('hint').disabled=false;$('timer').style.width='100%';$('answer').focus();clearInterval(clock);clock=setInterval(tick,1000)}
 function tick(){seconds--;$('seconds').textContent=seconds;$('timer').style.width=(seconds/25*100)+'%';if(seconds<=0){endRound(false,'Süre doldu!')}}
 function finish(){clearInterval(clock);$('play').classList.add('hidden');$('finalTitle').textContent=score>=70?'FUTBOL HAFIZAN GÜÇLÜ!':score>=40?'İYİ OYUN!':'BİR TUR DAHA?';$('finalText').textContent='10 tur sonunda '+score+' puan topladın. '+(score>=80?'Harika bir performans!': 'Rekorunu geliştirmek için tekrar dene.');$('endModal').classList.add('open')}
-function endRound(correct,msg){if(locked)return;locked=true;hideSuggestions();clearInterval(clock);const r=activeRounds[order[idx]];renderAnswerGallery(r,correct?$('answer').value.trim():"");$('answer').disabled=true;$('submit').disabled=true;$('hint').disabled=true;$('feedback').textContent=msg;$('feedback').className='feedback '+(correct?'good':'bad');$('resultTitle').textContent=correct?'DOĞRU CEVAP!':'TUR TAMAMLANDI';$('resultText').textContent='Doğrulanmış cevaplardan bazıları: '+currentValidNames.slice(0,4).join(', ')+'.';$('after').classList.add('show')}
+function endRound(correct,msg){if(locked)return;locked=true;hideSuggestions();clearInterval(clock);const r=activeRounds[order[idx]];if(correct){const solved=currentValidNames.find(n=>norm(n)===norm($('answer').value.trim()));if(solved)usedCorrectPlayers.add(norm(solved))}renderAnswerGallery(r,correct?$('answer').value.trim():"");$('answer').disabled=true;$('submit').disabled=true;$('hint').disabled=true;$('feedback').textContent=msg;$('feedback').className='feedback '+(correct?'good':'bad');$('resultTitle').textContent=correct?'DOĞRU CEVAP!':'TUR TAMAMLANDI';$('resultText').textContent='Doğrulanmış cevaplardan bazıları: '+currentValidNames.slice(0,4).join(', ')+'.';$('after').classList.add('show')}
 function submit(){
  if(locked)return;
  const raw=$('answer').value.trim(),val=norm(raw);
