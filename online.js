@@ -45,7 +45,7 @@ function renderPlayers(){
  for(let i=0;i<2;i++){
   const p=players[i],el=document.createElement("div");el.className="online-player"+(p?.user_id===uid?" me":"");
   const title=document.createElement("strong");title.textContent=p?.display_name||"Oyuncu bekleniyor…";
-  const small=document.createElement("small");small.textContent=p?(p.connected?"Bağlandı":"Bağlantı bekleniyor"):"Odaya katılınca burada görünecek";
+  const small=document.createElement("small");const fresh=p&&p.last_seen&&(Date.now()-new Date(p.last_seen).getTime()<60000);small.textContent=p?(fresh&&p.connected?"Bağlandı":"Yeniden bağlanması bekleniyor"):"Odaya katılınca burada görünecek";
   el.append(title,small);box.appendChild(el);
  }
  $("onlineStart").disabled=!(isHost&&players.length===2&&room?.status==="waiting");
@@ -71,6 +71,8 @@ function renderGame(){
  if(winner){
   const winnerPlayer=players.find(p=>p.user_id===winner);
   msg("onlineFeedback",(winnerPlayer?.display_name||"Bir oyuncu")+" turu kazandı. Cevap: "+(room.round_result||"")+" · "+(room.current_round===10?"Oyun tamamlandı.":"Sonraki turu oda sahibi başlatabilir."));
+ }else if(room.round_result){
+  msg("onlineFeedback",room.round_result+" · Sonraki turu oda sahibi başlatabilir.");
  }else if(room.status==="finished"){
   const ranked=[...players].sort((a,b)=>b.score-a.score);
   msg("onlineFeedback","Kazanan: "+(ranked[0]?.display_name||"—")+" · "+(ranked[0]?.score===ranked[1]?.score?"Berabere!":"Toplam skorlar güncellendi."));
@@ -93,7 +95,7 @@ function subscribe(){
   .on("postgres_changes",{event:"*",schema:"public",table:"online_rooms",filter:"id=eq."+roomId},()=>refresh().catch(e=>msg("onlineStatus",e.message,true)))
   .on("postgres_changes",{event:"*",schema:"public",table:"online_room_players",filter:"room_id=eq."+roomId},()=>refresh().catch(e=>msg("onlineStatus",e.message,true)))
   .on("postgres_changes",{event:"*",schema:"public",table:"online_room_events",filter:"room_id=eq."+roomId},()=>refresh().catch(e=>msg("onlineStatus",e.message,true)))
-  .subscribe();
+   .subscribe((status)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")msg("onlineStatus","Bağlantı kesildi. Aynı oda koduyla yeniden bağlanabilirsin.",true);else if(status==="SUBSCRIBED")msg("onlineStatus","Canlı bağlantı kuruldu.");});
  if(heartbeat)clearInterval(heartbeat);
  heartbeat=setInterval(()=>{if(roomId)rpc("online_ping_room",{p_room:roomId}).catch(()=>{})},20000);
 }
