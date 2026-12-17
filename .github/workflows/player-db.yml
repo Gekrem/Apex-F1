@@ -1,0 +1,30 @@
+name: Build verified football player database
+on:
+  push:
+    paths:
+      - "scripts/build_player_db.py"
+      - ".github/workflows/player-db.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build 10,000-player database
+        run: python scripts/build_player_db.py
+      - name: Commit generated database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add players-db.json
+          if git diff --cached --quiet; then
+            echo "Database unchanged"
+          else
+            git commit -m "Add verified 10,000-player career database"
+            git push
+          fi
