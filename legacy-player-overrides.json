@@ -279,6 +279,28 @@
         "https://www.fotmob.com/players/282775/jorginho",
         "https://www.chelseafc.com/en/news/article/chelseas-top-appearance-makers-in-european-competitions"
       ]
+    },
+    {
+      "name": "Franck Kessié",
+      "clubs": [
+        "AC Milan",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/2666705/fc",
+        "https://www.atalanta.it/en/news/welcome-back-franck"
+      ]
+    },
+    {
+      "name": "Danilo Luiz da Silva",
+      "clubs": [
+        "FC Porto",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/danilo-luiz-da-silva",
+        "https://www.uefa.com/uefachampionsleague/news/021f-0e8ffa084528-97bbd8a554ce-1000--real-madrid-sign-defender-danilo-from-porto/"
+      ]
     }
   ]
 }
