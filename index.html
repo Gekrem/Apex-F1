@@ -862,10 +862,16 @@ async function startSquadMatch(){
  addMatchEvent("Maç başladı! Kadro reytingleri ve rastlantısal maç olayları simüle ediliyor.");$("pauseMatch").disabled=false;$("pauseMatch").textContent="DURAKLAT";
  matchTimer=setInterval(matchTick,1000);
 }
-$("quizTab").addEventListener("click",()=>{$("quizTab").classList.add("active");$("squadTab").classList.remove("active");$("quizPanel").classList.add("active");$("squadPanel").classList.remove("active")});
+function activateModeTab(mode){
+ const modes=["quiz","squad","career"];
+ for(const name of modes){
+  $(name+"Tab").classList.toggle("active",name===mode);
+  $(name+"Panel").classList.toggle("active",name===mode);
+ }
+}
+$("quizTab").addEventListener("click",()=>activateModeTab("quiz"));
 $("squadTab").addEventListener("click",async()=>{
- $("squadTab").classList.add("active");$("quizTab").classList.remove("active");
- $("squadPanel").classList.add("active");$("quizPanel").classList.remove("active");
+ activateModeTab("squad");
  $("matchStatus").textContent="Oyuncu veritabanı doğrulanıyor…";
  try{
   await ensureSquadDatabase();
@@ -981,6 +987,10 @@ $("quizTab").addEventListener("click",()=>{$("careerTab").classList.remove("acti
 $("squadTab").addEventListener("click",()=>{$("careerTab").classList.remove("active");$("careerPanel").classList.remove("active")});
 $("careerAnswer").addEventListener("input",renderCareerSuggestions);
 $("careerAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitCareerAnswer()}if(e.key==="Escape")$("careerSuggestions").classList.remove("open")});
+$("careerTab").addEventListener("click",async()=>{
+ activateModeTab("career");
+ if(!careerRounds.length)await startCareerMode();
+});
 $("careerSubmit").addEventListener("click",submitCareerAnswer);
 $("careerHint").addEventListener("click",()=>{if(careerLocked||careerRevealed>=careerCurrent.clubs.length)return;careerRevealed++;renderCareerClubs()});
 $("careerPass").addEventListener("click",()=>finishCareerRound(false,true));
