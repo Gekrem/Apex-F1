@@ -68,14 +68,15 @@ function renderGame(){
  $("onlinePass").disabled=resolved||room.status==="finished";
  $("onlineNext").classList.toggle("hidden",!(resolved&&isHost));
  $("onlineNext").textContent=room.current_round===10?"SONUÇLARI GÖR":"SONRAKİ TUR →";
- if(winner){
+ if(room.status==="finished"){
+  const ranked=[...players].sort((a,b)=>b.score-a.score);
+  const tied=ranked.length===2&&ranked[0].score===ranked[1].score;
+  msg("onlineFeedback",tied?"Oyun berabere bitti! Toplam puan: "+ranked[0].score:(ranked[0]?.display_name||"Kazanan")+" oyunu kazandı · "+(ranked[0]?.score||0)+" puan.");
+ }else if(winner){
   const winnerPlayer=players.find(p=>p.user_id===winner);
-  msg("onlineFeedback",(winnerPlayer?.display_name||"Bir oyuncu")+" turu kazandı. Cevap: "+(room.round_result||"")+" · "+(room.current_round===10?"Oyun tamamlandı.":"Sonraki turu oda sahibi başlatabilir."));
+  msg("onlineFeedback",(winnerPlayer?.display_name||"Bir oyuncu")+" turu kazandı. Cevap: "+(room.round_result||"")+" · Sonraki turu oda sahibi başlatabilir.");
  }else if(room.round_result){
   msg("onlineFeedback",room.round_result+" · Sonraki turu oda sahibi başlatabilir.");
- }else if(room.status==="finished"){
-  const ranked=[...players].sort((a,b)=>b.score-a.score);
-  msg("onlineFeedback","Kazanan: "+(ranked[0]?.display_name||"—")+" · "+(ranked[0]?.score===ranked[1]?.score?"Berabere!":"Toplam skorlar güncellendi."));
  }else msg("onlineFeedback","İlk doğru cevabı veren turu kazanır.");
 }
 async function refresh(){
