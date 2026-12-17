@@ -61,15 +61,44 @@ def main():
         "name": player_names[pid],
         "clubs": sorted({club_names[cid] for cid in player_clubs[pid]})
     } for pid in unique_ids]
+    # Merge manually researched historic careers that the appearance export misses.
+    # Each supplemental entry carries source URLs for later auditing.
+    with open("legacy-player-overrides.json", encoding="utf-8") as source_file:
+        supplements = json.load(source_file)
+    by_name = {key(p["name"]): p for p in players}
+    added_supplements = 0
+    for item in supplements.get("players", []):
+        name = (item.get("name") or "").strip()
+        clubs = [c.strip() for c in item.get("clubs", []) if c.strip()]
+        sources = item.get("sources", [])
+        if not name or len(clubs) < 2 or not sources or any(not s.startswith("https://") for s in sources):
+            raise RuntimeError(f"Invalid legacy supplement: {item!r}")
+        normalized = key(name)
+        if normalized in by_name:
+            player = by_name[normalized]
+            player["clubs"] = sorted(set(player["clubs"]) | set(clubs))
+            player["verifiedSources"] = sorted(set(player.get("verifiedSources", [])) | set(sources))
+        else:
+            player = {
+                "id": "legacy:" + normalized,
+                "name": name,
+                "clubs": sorted(set(clubs)),
+                "verifiedSources": sorted(set(sources))
+            }
+            players.append(player)
+            by_name[normalized] = player
+            added_supplements += 1
+
     players.sort(key=lambda p: key(p["name"]))
 
     if not players or any(not p["clubs"] for p in players):
+
         raise RuntimeError("Player database validation failed: empty player set or missing club history")
     payload = {
         "source": "dcaribou/transfermarkt-datasets",
         "sourceCutoff": "2026-06-28 (appearances); player profiles through 2026-07-06",
         "selection": "All players with at least one recorded senior appearance; ambiguous identical names excluded",
-        "playerCount": len(players),
+        "playerCount": len(players),\n        "legacySupplementCount": added_supplements,
         "appearanceRecordsProcessed": appearance_count,
         "ambiguousNamesExcluded": sum(1 for ids in ids_by_name.values() if len(ids) > 1),
         "clubs": sorted(set(club_names.values())),
@@ -77,7 +106,7 @@ def main():
     }
     with open("players-db.json", "w", encoding="utf-8") as out:
         json.dump(payload, out, ensure_ascii=False, separators=(",", ":"))
-    print(f"Built {len(players)} uniquely named players from {appearance_count:,} appearance records and {len(club_names)} clubs.")
+    print(f"Built {len(players)} players ({added_supplements} source-backed legacy supplements) from {appearance_count:,} appearance records and {len(club_names)} clubs.")
 
 if __name__ == "__main__":
     main()
