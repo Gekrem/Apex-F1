@@ -26,5 +26,6 @@ jobs:
             echo "Database unchanged"
           else
             git commit -m "Add verified 10,000-player career database"
+            git pull --rebase origin main
             git push
           fi
