@@ -1,0 +1,22 @@
+name: Validate football quiz database
+on:
+  push:
+    paths:
+      - "index.html"
+      - "players-db.json"
+      - "legacy-player-overrides.json"
+      - "scripts/validate_player_db.py"
+      - ".github/workflows/validate-player-db.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate player database and all quiz answers
+        run: python scripts/validate_player_db.py
