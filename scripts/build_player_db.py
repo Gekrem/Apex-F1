@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build a verified 10,000-player / club-appearance database from Transfermarkt datasets."""
+"""Build a verified 10,000-player / club-appearance database from Transfermarkt datasets.
+
+This script is executed by the repository workflow and publishes players-db.json.
+"""
 import csv, gzip, io, json, os, urllib.request
 from collections import Counter, defaultdict
 
