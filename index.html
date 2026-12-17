@@ -949,9 +949,9 @@ $("squadTab").addEventListener("click",()=>{$("careerTab").classList.remove("act
 $("careerAnswer").addEventListener("input",renderCareerSuggestions);
 $("careerAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitCareerAnswer()}if(e.key==="Escape")$("careerSuggestions").classList.remove("open")});
 $("careerSubmit").addEventListener("click",submitCareerAnswer);
-$("careerHint").addEventListener("click",()=>{if(careerLocked||careerRevealed>=careerCurrent.clubs.length)return;careerRevealed++;renderCareerClubs();renderCareerClubs()});
+$("careerHint").addEventListener("click",()=>{if(careerLocked||careerRevealed>=careerCurrent.clubs.length)return;careerRevealed++;renderCareerClubs()});
 $("careerPass").addEventListener("click",()=>finishCareerRound(false,true));
-$("careerNext").addEventListener("click",()=>{if(careerRoundIndex<careerRounds.length-1){careerRoundIndex++;renderCareerRound()}else{$("careerPrompt").textContent="10 oyunculuk kariyer turunu tamamladın.";$("careerClubs").innerHTML="";$("careerClueCount").textContent="TAMAMLANDI";$("careerPoints").textContent="TOPLAM "+careerScore+" PUAN";$("careerResultTitle").textContent="OYUN TAMAMLANDI";$("careerResultText").textContent="Toplam puanın: "+careerScore+" / 1000";$("careerNext").textContent="YENİ OYUN BAŞLAT";$("careerNext").onclick=()=>{ $("careerNext").onclick=null;startCareerMode()};}});
+$("careerNext").addEventListener("click",()=>{if(careerRoundIndex<careerRounds.length-1){careerRoundIndex++;renderCareerRound()}else{if($("careerNext").textContent==="YENİ OYUN BAŞLAT"){startCareerMode();return}$("careerPrompt").textContent="10 oyunculuk kariyer turunu tamamladın.";$("careerClubs").innerHTML="";$("careerClueCount").textContent="TAMAMLANDI";$("careerPoints").textContent="TOPLAM "+careerScore+" PUAN";$("careerResultTitle").textContent="OYUN TAMAMLANDI";$("careerResultText").textContent="Toplam puanın: "+careerScore+" / 1000";$("careerNext").textContent="YENİ OYUN BAŞLAT";}});
 
 
 </script>
