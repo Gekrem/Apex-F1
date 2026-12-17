@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build a verified 10,000-player / club-appearance database from Transfermarkt datasets.
+"""Build a broad, appearance-verified player / club database from Transfermarkt datasets.
 
-This script is executed by the repository workflow and publishes players-db.json.
+Includes every player with at least one recorded senior appearance, rather than
+only the top 10,000. Ambiguous identical names are excluded to avoid merging
+different players and accidentally validating a false club pairing.
 """
-import csv, gzip, io, json, os, urllib.request
-from collections import Counter, defaultdict
+import csv, gzip, json, urllib.request, unicodedata
+from collections import defaultdict
 
 BASE = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
 FILES = ("players.csv.gz", "appearances.csv.gz", "clubs.csv.gz")
@@ -23,6 +25,9 @@ def rows(path):
     with gzip.open(path, "rt", encoding="utf-8-sig", newline="") as stream:
         yield from csv.DictReader(stream)
 
+def key(name):
+    return unicodedata.normalize("NFKC", name).casefold().strip()
+
 def main():
     paths = {name: download(name) for name in FILES}
     player_names = {}
@@ -35,35 +40,44 @@ def main():
         cid, name = row.get("club_id"), (row.get("name") or "").strip()
         if cid and name: club_names[cid] = name
 
-    appearances = Counter()
     player_clubs = defaultdict(set)
+    appearance_count = 0
     for row in rows(paths["appearances.csv.gz"]):
         pid, cid = row.get("player_id"), row.get("player_club_id")
-        if pid and cid and pid in player_names and cid in club_names:
-            appearances[pid] += 1
+        if pid in player_names and cid in club_names:
             player_clubs[pid].add(cid)
+            appearance_count += 1
 
-    ranked = sorted(appearances, key=lambda pid: (-appearances[pid], player_names[pid].casefold(), pid))[:10000]
+    # A text-only answer field cannot disambiguate two different people with
+    # exactly the same normalized name. Exclude those names rather than merge.
+    ids_by_name = defaultdict(list)
+    for pid in player_clubs:
+        if player_clubs[pid]:
+            ids_by_name[key(player_names[pid])].append(pid)
+
+    unique_ids = [ids[0] for ids in ids_by_name.values() if len(ids) == 1]
     players = [{
         "id": pid,
         "name": player_names[pid],
         "clubs": sorted({club_names[cid] for cid in player_clubs[pid]})
-    } for pid in ranked]
-    if len(players) != 10000:
-        raise RuntimeError(f"Expected 10,000 verified players, found {len(players)}")
-    if any(not p["clubs"] for p in players):
-        raise RuntimeError("A selected player has no verified club appearances")
+    } for pid in unique_ids]
+    players.sort(key=lambda p: key(p["name"]))
+
+    if not players or any(not p["clubs"] for p in players):
+        raise RuntimeError("Player database validation failed: empty player set or missing club history")
     payload = {
         "source": "dcaribou/transfermarkt-datasets",
         "sourceCutoff": "2026-06-28 (appearances); player profiles through 2026-07-06",
-        "selection": "10,000 players ranked by recorded senior appearances",
+        "selection": "All players with at least one recorded senior appearance; ambiguous identical names excluded",
         "playerCount": len(players),
+        "appearanceRecordsProcessed": appearance_count,
+        "ambiguousNamesExcluded": sum(1 for ids in ids_by_name.values() if len(ids) > 1),
         "clubs": sorted(set(club_names.values())),
         "players": players
     }
     with open("players-db.json", "w", encoding="utf-8") as out:
         json.dump(payload, out, ensure_ascii=False, separators=(",", ":"))
-    print(f"Built {len(players)} players from {sum(appearances.values()):,} appearance records and {len(club_names)} clubs.")
+    print(f"Built {len(players)} uniquely named players from {appearance_count:,} appearance records and {len(club_names)} clubs.")
 
 if __name__ == "__main__":
     main()
