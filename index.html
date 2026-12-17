@@ -556,13 +556,14 @@ function resolvePresetPlayer(requested){
  if(!meta||!meta.clubs?.length)return null;
  return {name:canonical,clubs:[...new Set(meta.clubs)],rating:playerRating({name:canonical,clubs:meta.clubs})};
 }
-function loadReadyTeam(team){
- if(!playerDb){$("matchStatus").textContent="Oyuncu veritabanı yükleniyor…";return}
+async function loadReadyTeam(team){
+ try{await ensureSquadDatabase()}catch(e){$("matchStatus").textContent="Hazır takım yüklenemedi: "+e.message;return}
  const suffix=team===0?"Home":"Away",id=$("preset"+suffix).value;
  if(!id){alert("Önce hazır takım seç.");return}
  const preset=readyTeams[id],resolved=preset.players.map(resolvePresetPlayer);
  const missing=preset.players.filter((name,i)=>!resolved[i]);
- if(missing.length){alert("Veritabanında eşleşmeyen oyuncular: "+missing.join(", "));return}
+ if(missing.length){$("matchStatus").textContent="Hazır kadro doğrulanamadı: "+missing.join(", ");return}
+ if(new Set(resolved.map(p=>norm(p.name))).size!==11){$("matchStatus").textContent="Hazır kadroda tekrarlanan oyuncu var; kadro yüklenmedi.";return}
  squads[team]=resolved;
  const card=document.querySelectorAll("#squadGrid .squad-team")[team];
  const inputs=card.querySelectorAll(".squad-name"),ratings=card.querySelectorAll(".slot-rating");
@@ -673,8 +674,8 @@ function updateSquadSummary(){
 let attackState=null,goalFlashTimer=null;
 function addMatchEvent(message){const box=$("matchEvents");const p=document.createElement("p");p.textContent=message;box.prepend(p);while(box.children.length>35)box.lastChild.remove()}
 function teamStrength(team,teamIndex){
- const avg=team.reduce((a,p)=>a+p.rating,0)/11+(selectedManagers[team]?.bonus||0);
  const managerBonus=selectedManagers[teamIndex]?.bonus||0;
+ const avg=team.reduce((a,p)=>a+p.rating,0)/11+managerBonus;
  const attack=[team[7],team[8],team[9],team[10]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/4+managerBonus;
  const defense=[team[0],team[1],team[2],team[3],team[4]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/5+managerBonus*.65;
  return {avg,attack,defense};
@@ -789,6 +790,9 @@ async function startSquadMatch(){
  for(let t=0;t<2;t++){
   const keys=squads[t].map(p=>norm(p.name));
   if(new Set(keys).size!==11){$("matchStatus").textContent=(t===0?"Ev sahibi":"Deplasman")+" kadrosunda aynı oyuncu birden fazla seçilmiş.";return}
+  if(squads[t].some(p=>!playerMeta.has(norm(p.name))||!Array.isArray(p.clubs)||!p.clubs.length)){
+   $("matchStatus").textContent=(t===0?"Ev sahibi":"Deplasman")+" kadrosunda veritabanında doğrulanamayan oyuncu var.";return;
+  }
  }
  clearInterval(matchTimer);matchDuration=Number($("matchDuration").value);matchElapsed=0;goals=[0,0];matchRunning=true;matchEnded=false;
  $("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / "+(matchDuration===90?"01:30":"03:00");
