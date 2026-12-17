@@ -1,41 +1,20 @@
 {
   "season": 2026,
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-12-17",
   "nextRace": {
-    "round": 22,
-    "name": "Qatar Grand Prix",
-    "country": "Qatar",
-    "city": "Lusail",
-    "circuit": "Lusail International Circuit",
-    "start": "2026-11-29T13:00:00Z",
-    "eventStart": "2026-11-27",
-    "eventEnd": "2026-11-29",
-    "lengthKm": 5.419,
-    "laps": 57,
-    "distanceKm": 308.611,
-    "officialUrl": "https://www.formula1.com/en/racing/2026/qatar",
-    "sessions": [
-      {
-        "name": "1. Antrenman",
-        "utc": "2026-11-27T10:30:00Z"
-      },
-      {
-        "name": "2. Antrenman",
-        "utc": "2026-11-27T14:00:00Z"
-      },
-      {
-        "name": "3. Antrenman",
-        "utc": "2026-11-28T11:30:00Z"
-      },
-      {
-        "name": "Sıralama turları",
-        "utc": "2026-11-28T15:00:00Z"
-      },
-      {
-        "name": "Yarış",
-        "utc": "2026-11-29T13:00:00Z"
-      }
-    ]
+    "round": 23,
+    "name": "Abu Dhabi Grand Prix",
+    "country": "United Arab Emirates",
+    "city": "Abu Dhabi",
+    "circuit": "Yas Marina Circuit",
+    "start": "2026-12-06T13:00:00Z",
+    "eventStart": "2026-12-04",
+    "eventEnd": "2026-12-06",
+    "lengthKm": 5.281,
+    "laps": 58,
+    "distanceKm": 306.183,
+    "officialUrl": "https://www.formula1.com/en/racing/2026/united-arab-emirates",
+    "sessions": []
   },
   "calendar": [
     {
@@ -344,70 +323,70 @@
       "name": "Kimi Antonelli",
       "team": "Mercedes",
       "nationality": "ITA",
-      "points": 402
+      "points": 442
     },
     {
       "position": 2,
       "name": "Max Verstappen",
       "team": "Red Bull Racing",
       "nationality": "NED",
-      "points": 304
+      "points": 341
     },
     {
       "position": 3,
-      "name": "Lewis Hamilton",
-      "team": "Ferrari",
-      "nationality": "GBR",
-      "points": 267
-    },
-    {
-      "position": 4,
       "name": "George Russell",
       "team": "Mercedes",
       "nationality": "GBR",
-      "points": 264
+      "points": 294
     },
     {
-      "position": 5,
+      "position": 4,
       "name": "Lando Norris",
       "team": "McLaren",
       "nationality": "GBR",
-      "points": 264
+      "points": 284
+    },
+    {
+      "position": 5,
+      "name": "Lewis Hamilton",
+      "team": "Ferrari",
+      "nationality": "GBR",
+      "points": 283
     },
     {
       "position": 6,
       "name": "Charles Leclerc",
       "team": "Ferrari",
       "nationality": "MON",
-      "points": 250
+      "points": 262
     },
     {
       "position": 7,
       "name": "Oscar Piastri",
       "team": "McLaren",
       "nationality": "AUS",
-      "points": 167
+      "points": 200
     },
     {
       "position": 8,
       "name": "Isack Hadjar",
       "team": "Red Bull Racing",
       "nationality": "FRA",
-      "points": 122
+      "points": 130
     },
     {
       "position": 9,
       "name": "Liam Lawson",
       "team": "Racing Bulls",
       "nationality": "NZL",
-      "points": 89
+      "points": 91
     },
     {
       "position": 10,
       "name": "Pierre Gasly",
       "team": "Alpine",
       "nationality": "FRA",
-      "points": 52
+      "points": 54
     },
     {
       "position": 11,
@@ -428,14 +407,14 @@
       "name": "Oliver Bearman",
       "team": "Haas F1 Team",
       "nationality": "GBR",
-      "points": 23
+      "points": 24
     },
     {
       "position": 14,
       "name": "Gabriel Bortoleto",
       "team": "Audi",
       "nationality": "BRA",
-      "points": 14
+      "points": 15
     },
     {
       "position": 15,
@@ -519,42 +498,42 @@
     {
       "position": 1,
       "name": "Mercedes",
-      "points": 666
+      "points": 736
     },
     {
       "position": 2,
       "name": "Ferrari",
-      "points": 517
+      "points": 545
     },
     {
       "position": 3,
       "name": "Red Bull Racing",
-      "points": 440
+      "points": 485
     },
     {
       "position": 4,
       "name": "McLaren",
-      "points": 431
+      "points": 484
     },
     {
       "position": 5,
       "name": "Racing Bulls",
-      "points": 114
+      "points": 116
     },
     {
       "position": 6,
       "name": "Alpine",
-      "points": 87
+      "points": 89
     },
     {
       "position": 7,
       "name": "Haas F1 Team",
-      "points": 31
+      "points": 32
     },
     {
       "position": 8,
       "name": "Audi",
-      "points": 28
+      "points": 29
     },
     {
       "position": 9,
@@ -573,8 +552,8 @@
     }
   ],
   "latestResult": {
-    "name": "Las Vegas Grand Prix",
-    "date": "2026-11-22",
+    "name": "Abu Dhabi Grand Prix",
+    "date": "2026-12-06",
     "winner": "Max Verstappen",
     "podium": [
       [
@@ -582,16 +561,16 @@
         "Red Bull Racing"
       ],
       [
-        "Lando Norris",
+        "Oscar Piastri",
         "McLaren"
       ],
       [
-        "Oscar Piastri",
-        "McLaren"
+        "Kimi Antonelli",
+        "Mercedes"
       ]
     ],
     "fastestLap": null,
-    "officialUrl": "https://www.fia.com/news/f1-verstappen-wins-action-packed-las-vegas-grand-prix-late-mercedes-drama-delivers-mclaren"
+    "officialUrl": "https://www.redbull.com/int-en/max-verstappen-f1-2026-season-numbers"
   },
   "sources": [
     {
@@ -610,5 +589,6 @@
       "name": "FIA — São Paulo GP Report",
       "url": "https://www.fia.com/news/f1-norris-triumphs-sao-paulo-2026-constructors-championship"
     }
-  ]
+  ],
+  "status": "complete"
 }
