@@ -40,6 +40,8 @@ Ardından `http://localhost:8000` adresini aç.
 
 ## Otomatik doğrulama
 
+İsim normalizasyonu doğrulaması, tarayıcıdaki arama mantığıyla aynı ASCII anahtar üretimini kullanır; aksanlı ve özel harfli adlarda kariyer anahtarlarının farklılaşmasını önler.
+
 `.github/workflows/validate-player-db.yml`, oyun arayüzü veya oyuncu verisi değiştiğinde `scripts/validate_player_db.py` testini çalıştırır. Test; oyuncu kimliklerini, kulüp referanslarını, tarihsel takviyeleri, takım eşleştirmelerini ve her turdaki cevap adaylarını kontrol eder.
 
 Veri kaynaklarının kapsamı ve güncelliği kaynak sağlayıcının veri kesim tarihine bağlıdır. Otomatik test, kayıtların kaynak veride bulunduğunu ve uygulama eşleştirmesinin tutarlı olduğunu kontrol eder; her futbolcunun kariyer geçmişinin bağımsız editoryal doğrulamasının yerini tutmaz.
