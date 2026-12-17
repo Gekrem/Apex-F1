@@ -61,12 +61,12 @@ function renderGame(){
  (room.current_clues||[]).forEach(club=>{const el=document.createElement("div");el.className="career-club";el.textContent=club;$("onlineClues").appendChild(el)});
  const scores=$("onlineScores");scores.innerHTML="";
  players.forEach(p=>{const el=document.createElement("div");el.className="online-score";const name=document.createElement("span");name.textContent=p.display_name;const score=document.createElement("b");score.textContent=p.score;el.append(name,score);scores.appendChild(el)});
- const winner=room.winner_id;
- $("onlineAnswer").disabled=Boolean(winner)||room.status==="finished";
- $("onlineSubmit").disabled=Boolean(winner)||room.status==="finished";
- $("onlineHint").disabled=Boolean(winner)||room.status==="finished"||room.clue_count>=10;
- $("onlinePass").disabled=Boolean(winner)||room.status==="finished";
- $("onlineNext").classList.toggle("hidden",!(winner&&isHost));
+ const winner=room.winner_id, resolved=Boolean(winner||room.round_result);
+ $("onlineAnswer").disabled=resolved||room.status==="finished";
+ $("onlineSubmit").disabled=resolved||room.status==="finished";
+ $("onlineHint").disabled=resolved||room.status==="finished"||room.clue_count>=10;
+ $("onlinePass").disabled=resolved||room.status==="finished";
+ $("onlineNext").classList.toggle("hidden",!(resolved&&isHost));
  $("onlineNext").textContent=room.current_round===10?"SONUÇLARI GÖR":"SONRAKİ TUR →";
  if(winner){
   const winnerPlayer=players.find(p=>p.user_id===winner);
@@ -125,14 +125,14 @@ async function submitAnswer(){
 }
 async function nextRound(){await rpc("online_next_round",{p_room:roomId});await refresh();$("onlineAnswer").value=""}
 async function revealClue(){try{await rpc("online_reveal_clue",{p_room:roomId});await refresh()}catch(e){msg("onlineFeedback",e.message,true)}}
-async function passRound(){try{await rpc("online_submit_answer",{p_room:roomId,p_answer:"__PASS__"});msg("onlineFeedback","Pas geçmek için rakibinin turu kazanmasını bekle.");}catch(e){msg("onlineFeedback",e.message,true)}}
+async function passRound(){try{await rpc("online_pass_round",{p_room:roomId});await refresh()}catch(e){msg("onlineFeedback",e.message,true)}}
 async function leaveRoom(){
  if(roomId){try{await rpc("online_leave_room",{p_room:roomId})}catch{}}
  if(channel)await client.removeChannel(channel);if(heartbeat)clearInterval(heartbeat);
  roomId=null;room=null;players=[];isHost=false;roundPack=null;clearSaved();showSetup();msg("onlineStatus","Odadan ayrıldın.");
 }
-$("onlineCreate").addEventListener("click",()=>createRoom().catch(e=>msg("onlineStatus",e.message,true)).finally(()=>{$("onlineCreate").disabled=false}));
-$("onlineJoin").addEventListener("click",()=>joinRoom().catch(e=>msg("onlineStatus",e.message,true)).finally(()=>{$("onlineJoin").disabled=false}));
+$("onlineCreate").addEventListener("click",()=>createRoom().catch(e=>msg("onlineSetupFeedback",e.message,true)).finally(()=>{$("onlineCreate").disabled=false}));
+$("onlineJoin").addEventListener("click",()=>joinRoom().catch(e=>msg("onlineSetupFeedback",e.message,true)).finally(()=>{$("onlineJoin").disabled=false}));
 $("onlineStart").addEventListener("click",()=>startGame().catch(e=>msg("onlineStatus",e.message,true)));
 $("onlineSubmit").addEventListener("click",submitAnswer);
 $("onlineAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")submitAnswer()});
