@@ -109,6 +109,22 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 
 
+/* Career path mode */
+.career-wrap{width:min(850px,calc(100% - 36px));margin:0 auto 38px}
+.career-card{background:linear-gradient(145deg,#252b0e,#191d09);border:1px solid #59621d;border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 24px 80px #0005}
+.career-top,.career-stat{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.7px}
+.career-top strong{color:var(--muted)}.career-top b{color:var(--green);font:900 24px 'Barlow Condensed';margin-left:5px}
+.career-progress{height:5px;background:#41471a;border-radius:20px;margin:13px 0 20px;overflow:hidden}.career-progress span{display:block;height:100%;width:10%;background:var(--green);transition:width .25s}
+.career-stat{margin-bottom:12px;color:var(--green2)}
+.career-clubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.career-club{min-height:92px;display:grid;place-items:center;text-align:center;padding:12px 8px;border:1px solid #59621f;border-radius:9px;background:linear-gradient(145deg,#303711,#20250b);font:800 18px 'Barlow Condensed';text-transform:uppercase;overflow-wrap:anywhere}
+.career-club.locked{color:#777d50;background:#171b08;border-style:dashed;font:900 28px 'Barlow Condensed'}
+.career-prompt{text-align:center;color:#d6e5da;font-size:13px;margin:22px 0 13px}
+.career-answer{display:flex;gap:9px}.career-answer input{min-width:0;flex:1;background:#141706;border:1px solid #59611f;border-radius:8px;color:white;padding:14px 15px;outline:none;font-size:15px}.career-answer input:focus{border-color:var(--green)}
+.career-suggestions{display:none;max-height:190px;overflow:auto;background:#171b08;border:1px solid #657020;border-radius:8px;margin-top:6px}.career-suggestions.open{display:block}.career-suggestions button{width:100%;display:block;text-align:left;padding:10px 12px;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line)}.career-suggestions button:hover{background:#343d12}
+.career-actions{display:flex;justify-content:space-between;gap:10px;margin-top:13px}.career-feedback{min-height:34px;text-align:center;padding:13px 3px 0;color:var(--muted);font-size:12px;font-weight:700}.career-feedback.good{color:var(--green2)}.career-feedback.bad{color:var(--red)}
+.career-after{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:15px;margin-top:8px}.career-after strong{font:900 23px 'Barlow Condensed';color:var(--green)}.career-after p{margin:4px 0 0;color:var(--muted);font-size:11px}.career-after .primary{padding:12px 16px;white-space:nowrap}.career-footnote{text-align:center;color:var(--muted);font-size:10px;margin:12px 0}
+@media(max-width:600px){.career-wrap{width:calc(100% - 24px)}.career-clubs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.career-club{min-height:76px;font-size:16px}.career-answer{flex-direction:column}.career-answer .primary{min-height:46px}.career-actions{display:grid;grid-template-columns:1fr}.career-actions button{min-height:43px}.career-after{align-items:stretch;flex-direction:column}.career-after .primary{width:100%;min-height:45px}}
 /* Squad builder and match simulator */
 .tab-nav{display:flex;gap:10px;justify-content:center;margin:0 auto 28px;flex-wrap:wrap}
 .tab-btn{border:1px solid var(--line);background:#1b1e0b;color:var(--muted);padding:12px 20px;border-radius:8px;font-weight:800;letter-spacing:.4px}
@@ -233,6 +249,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <nav class="tab-nav shell" aria-label="Oyun modları">
 <button class="tab-btn active" id="quizTab" type="button">İKİ TAKIM 1 OYUNCU</button>
 <button class="tab-btn" id="squadTab" type="button">11'Lİ KADRO KUR</button>
+<button class="tab-btn" id="careerTab" type="button">KARİYER YOLU</button>
 </nav>
 <section class="tab-panel active" id="quizPanel">
 <main class="game">
@@ -248,6 +265,24 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div id="after" class="after"><h3 id="resultTitle">DOĞRU CEVAP!</h3><p id="resultText"></p><button class="primary" id="next">SONRAKİ TUR →</button></div>
 </div>
 </main>
+</section>
+<section class="tab-panel" id="careerPanel">
+<div class="career-wrap">
+ <div class="squad-head"><div class="eyebrow">KARİYERİN İZİNİ SÜR</div><h2>KARİYER YOLU</h2><p class="squad-note">Bir futbolcunun formasını giydiği takımları ipuçlarıyla aç. Oyuncuyu ne kadar erken bulursan o kadar çok puan kazanırsın.</p></div>
+ <div class="career-card">
+  <div class="career-top"><span id="careerRound">TUR 1 / 10</span><strong>PUAN <b id="careerScore">0</b></strong></div>
+  <div class="career-progress"><span id="careerProgress"></span></div>
+  <div class="career-stat"><span id="careerClueCount">1 / ? TAKIM AÇILDI</span><span id="careerPoints">100 PUAN</span></div>
+  <div class="career-clubs" id="careerClubs"><div class="career-club locked">?</div><div class="career-club locked">?</div><div class="career-club locked">?</div></div>
+  <p class="career-prompt" id="careerPrompt">Bu takımlarda forma giymiş futbolcuyu bul.</p>
+  <div class="career-answer"><input id="careerAnswer" type="text" autocomplete="off" placeholder="Futbolcunun tam adını yaz..."><button class="primary" id="careerSubmit" type="button">TAHMİN ET</button></div>
+  <div class="career-suggestions" id="careerSuggestions"></div>
+  <div class="career-actions"><button class="ghost" id="careerHint" type="button">YENİ TAKIM AÇ · −15 PUAN</button><button class="ghost" id="careerPass" type="button">CEVABI GÖSTER</button></div>
+  <div class="career-feedback" id="careerFeedback" aria-live="polite"></div>
+  <div class="career-after hidden" id="careerAfter"><div><strong id="careerResultTitle">DOĞRU!</strong><p id="careerResultText"></p></div><button class="primary" id="careerNext" type="button">SONRAKİ OYUNCU →</button></div>
+ </div>
+ <p class="career-footnote">Takım ipuçları oyuncu veritabanındaki kariyer kayıtlarından seçilir. İpucu sırası kronolojik değildir.</p>
+</div>
 </section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-builder-layout"><div class="squad-grid" id="squadGrid"></div><aside class="squad-presets"><h3>HAZIR TAKIMLAR</h3><p>Hazır ilk 11'i yükle veya teknik direktörünü seçerek kadronu hızlıca oluştur.</p>
 <div class="preset-team"><label for="presetHome">TAKIM 1 · EV SAHİBİ</label><select id="presetHome"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerHome">TEKNİK DİREKTÖR</label><select id="managerHome"></select><div class="preset-manager-info" id="managerHomeInfo"></div><button class="preset-load" type="button" id="loadHomePreset">TAKIM 1'E YÜKLE</button></div>
 <div class="preset-team"><label for="presetAway">TAKIM 2 · DEPLASMAN</label><select id="presetAway"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerAway">TEKNİK DİREKTÖR</label><select id="managerAway"></select><div class="preset-manager-info" id="managerAwayInfo"></div><button class="preset-load" type="button" id="loadAwayPreset">TAKIM 2'YE YÜKLE</button></div>
@@ -846,6 +881,78 @@ function resumeMatch(){if(matchEnded)return;matchRunning=true;$("pauseMatch").te
 $("resetMatch").addEventListener("click",()=>{clearInterval(matchTimer);matchRunning=false;matchEnded=false;matchElapsed=0;goals=[0,0];$("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / 01:30";$("matchStatus").textContent="Maç sıfırlandı."; $("matchEvents").innerHTML="<p>Yeni maç için başlat düğmesine bas.</p>";resetPitch();$("pauseMatch").disabled=true;$("pauseMatch").textContent="DURAKLAT"});
 $("clearSquads").addEventListener("click",()=>{squads[0].fill(null);squads[1].fill(null);buildSquadUI();updateSquadSummary();$("matchStatus").textContent="Kadrolar temizlendi."});
 buildSquadUI();initManagerSelectors();
+
+/* Career Path mode */
+let careerRounds=[],careerRoundIndex=0,careerScore=0,careerCurrent=null,careerRevealed=0,careerLocked=false;
+function careerShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+async function startCareerMode(){
+ const start=$("careerFeedback");start.textContent="Oyuncu veritabanı yükleniyor…";start.className="career-feedback";
+ try{await ensureSquadDatabase()}catch(e){start.textContent="Veritabanı yüklenemedi: "+e.message;start.className="career-feedback bad";return}
+ const eligible=[...playerMeta.values()].filter(p=>Array.isArray(p.clubs)&&p.clubs.length>=3);
+ careerRounds=careerShuffle(eligible).slice(0,10).map(p=>({name:p.name,clubs:careerShuffle([...new Set(p.clubs)]).slice(0,Math.min(6,Math.max(3,p.clubs.length)))}));
+ careerRoundIndex=0;careerScore=0;$("careerScore").textContent="0";$("careerAfter").classList.add("hidden");renderCareerRound();
+}
+function renderCareerRound(){
+ careerCurrent=careerRounds[careerRoundIndex];careerRevealed=1;careerLocked=false;
+ $("careerRound").textContent="TUR "+(careerRoundIndex+1)+" / "+careerRounds.length;
+ $("careerProgress").style.width=((careerRoundIndex+1)/careerRounds.length*100)+"%";
+ $("careerAnswer").value="";$("careerAnswer").disabled=false;$("careerSubmit").disabled=false;
+ $("careerHint").disabled=false;$("careerPass").disabled=false;$("careerAfter").classList.add("hidden");
+ $("careerFeedback").textContent="";$("careerFeedback").className="career-feedback";
+ $("careerPoints").textContent="100 PUAN";$("careerClueCount").textContent="1 / "+careerCurrent.clubs.length+" TAKIM AÇILDI";
+ $("careerPrompt").textContent="Bu takımlarda forma giymiş futbolcuyu bul.";
+ renderCareerClubs();renderCareerSuggestions();
+}
+function renderCareerClubs(){
+ const box=$("careerClubs");box.innerHTML="";
+ careerCurrent.clubs.forEach((club,i)=>{const el=document.createElement("div");el.className="career-club"+(i<careerRevealed?"":" locked");el.textContent=i<careerRevealed?club:"?";box.appendChild(el)});
+ $("careerClueCount").textContent=careerRevealed+" / "+careerCurrent.clubs.length+" TAKIM AÇILDI";
+ $("careerPoints").textContent=Math.max(10,100-(careerRevealed-1)*15)+" PUAN";
+ $("careerHint").disabled=careerRevealed>=careerCurrent.clubs.length||careerLocked;
+}
+function renderCareerSuggestions(){
+ const input=$("careerAnswer"),box=$("careerSuggestions"),q=norm(input.value.trim());box.innerHTML="";
+ if(q.length<2||careerLocked){box.classList.remove("open");return}
+ const found=findPlayerCandidates(q,40).slice(0,6);
+ found.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{input.value=name;box.classList.remove("open");input.focus()});box.appendChild(b)});
+ if(!found.length){const b=document.createElement("button");b.type="button";b.disabled=true;b.textContent="Oyuncu bulunamadı";box.appendChild(b)}
+ box.classList.add("open");
+}
+function finishCareerRound(correct,showAnswer=false){
+ if(careerLocked)return;careerLocked=true;
+ const points=correct?Math.max(10,100-(careerRevealed-1)*15):0;
+ if(correct)careerScore+=points;
+ $("careerScore").textContent=careerScore;
+ $("careerAnswer").disabled=true;$("careerSubmit").disabled=true;$("careerHint").disabled=true;$("careerPass").disabled=true;$("careerSuggestions").classList.remove("open");
+ $("careerClubs").innerHTML="";careerCurrent.clubs.forEach(club=>{const el=document.createElement("div");el.className="career-club";el.textContent=club;$("careerClubs").appendChild(el)});
+ $("careerFeedback").textContent=correct?"DOĞRU CEVAP · +"+points+" PUAN":(showAnswer?"CEVAP AÇILDI":"YANLIŞ CEVAP");
+ $("careerFeedback").className="career-feedback "+(correct?"good":"bad");
+ $("careerPrompt").textContent="Aradığımız futbolcu: "+careerCurrent.name;
+ $("careerResultTitle").textContent=correct?"HARİKA!":"DOĞRU CEVAP: "+careerCurrent.name.toUpperCase();
+ $("careerResultText").textContent=correct?careerRevealed+" takım ipucuyla buldun.": "Bu oyuncunun kariyerindeki takımlar yukarıda.";
+ $("careerNext").textContent=careerRoundIndex===careerRounds.length-1?"SONUÇLARI GÖR →":"SONRAKİ OYUNCU →";
+ $("careerAfter").classList.remove("hidden");
+}
+function submitCareerAnswer(){
+ if(careerLocked)return;const answer=norm($("careerAnswer").value.trim());
+ if(!answer){$("careerFeedback").textContent="Önce bir oyuncu adı yaz.";return}
+ if(answer===norm(careerCurrent.name))finishCareerRound(true);
+ else{$("careerFeedback").textContent="Bu oyuncu değil. Bir daha dene veya yeni ipucu aç.";$("careerFeedback").className="career-feedback bad"}
+}
+$("careerTab").addEventListener("click",async()=>{
+ ["quizTab","squadTab","careerTab"].forEach(id=>$(id).classList.toggle("active",id==="careerTab"));
+ ["quizPanel","squadPanel","careerPanel"].forEach(id=>$(id).classList.toggle("active",id==="careerPanel"));
+ if(!careerRounds.length)await startCareerMode();
+});
+$("quizTab").addEventListener("click",()=>{$("careerTab").classList.remove("active");$("careerPanel").classList.remove("active")});
+$("squadTab").addEventListener("click",()=>{$("careerTab").classList.remove("active");$("careerPanel").classList.remove("active")});
+$("careerAnswer").addEventListener("input",renderCareerSuggestions);
+$("careerAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitCareerAnswer()}if(e.key==="Escape")$("careerSuggestions").classList.remove("open")});
+$("careerSubmit").addEventListener("click",submitCareerAnswer);
+$("careerHint").addEventListener("click",()=>{if(careerLocked||careerRevealed>=careerCurrent.clubs.length)return;careerRevealed++;renderCareerClubs();renderCareerClubs()});
+$("careerPass").addEventListener("click",()=>finishCareerRound(false,true));
+$("careerNext").addEventListener("click",()=>{if(careerRoundIndex<careerRounds.length-1){careerRoundIndex++;renderCareerRound()}else{$("careerPrompt").textContent="10 oyunculuk kariyer turunu tamamladın.";$("careerClubs").innerHTML="";$("careerClueCount").textContent="TAMAMLANDI";$("careerPoints").textContent="TOPLAM "+careerScore+" PUAN";$("careerResultTitle").textContent="OYUN TAMAMLANDI";$("careerResultText").textContent="Toplam puanın: "+careerScore+" / 1000";$("careerNext").textContent="YENİ OYUN BAŞLAT";$("careerNext").onclick=()=>{ $("careerNext").onclick=null;startCareerMode()};}});
+
 
 </script>
 </body></html>
