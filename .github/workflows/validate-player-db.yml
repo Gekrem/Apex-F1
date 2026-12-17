@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - "index.html"
+      - "online.js"
+      - "supabase-config.js"
+      - "supabase/schema.sql"
       - "players-db.json"
       - "career-order.json"
       - "scripts/build_player_db.py"
@@ -23,3 +26,5 @@ jobs:
           python-version: "3.12"
       - name: Validate player database and all quiz answers
         run: python scripts/validate_player_db.py
+      - name: Check online JavaScript syntax
+        run: node --check online.js && node --check supabase-config.js

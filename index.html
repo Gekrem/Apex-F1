@@ -239,7 +239,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pitch-ball{animation:ballPulse 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.pitch-player,.pitch-ball{transition:none;animation:none}}
 
-</style>
+.online-wrap{max-width:760px}.online-card{min-height:360px}.online-label{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.2px;margin:0 0 8px}.online-input{width:100%;min-width:0;background:#111407;border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--text);outline:none}.online-input:focus{border-color:var(--green)}.online-actions,.online-code-row,.online-room-head{display:flex;gap:10px;align-items:center;justify-content:space-between}.online-actions{margin-top:16px}.online-join{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.online-code-row input{flex:1}.online-room-code{display:block;color:var(--green);font:900 30px 'Barlow Condensed',sans-serif;letter-spacing:4px}.online-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.online-player{border:1px solid var(--line);border-radius:10px;padding:14px;background:#111407}.online-player strong{display:block}.online-player small{color:var(--muted)}.online-scoreboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.online-score{padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;align-items:center}.online-score b{font-size:24px;color:var(--green)}.online-config-note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}.online-actions button{flex:1}.online-player.me{border-color:var(--green)}@media(max-width:600px){.online-room-head{align-items:flex-start;flex-direction:column}.online-code-row{align-items:stretch}.online-code-row button{min-width:88px}.online-players{grid-template-columns:1fr}.online-actions{flex-wrap:wrap}}</style>
 </head>
 <body>
 <div class="shell">
@@ -250,6 +250,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <button class="tab-btn active" id="quizTab" type="button">İKİ TAKIM 1 OYUNCU</button>
 <button class="tab-btn" id="squadTab" type="button">11'Lİ KADRO KUR</button>
 <button class="tab-btn" id="careerTab" type="button">KARİYER YOLU</button>
+<button class="tab-btn" id="onlineTab" type="button">ARKADAŞINLA OYNA</button>
 </nav>
 <section class="tab-panel active" id="quizPanel">
 <main class="game">
@@ -283,6 +284,38 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  </div>
  <p class="career-footnote">Takımlar Transfermarkt transfer tarihleriyle ilk takımdan son takıma kronolojik sıralanır.</p>
 </div>
+</section>
+<section class="tab-panel" id="onlinePanel">
+ <div class="career-wrap online-wrap">
+  <div class="squad-head"><div class="eyebrow">UZAKTAN · GERÇEK ZAMANLI</div><h2>ARKADAŞINLA OYNA</h2><p class="squad-note">Bir oda kur, kodu arkadaşına gönder ve aynı sorular için canlı yarışın.</p></div>
+  <div class="career-card online-card">
+   <div id="onlineSetup">
+    <label class="online-label" for="onlineName">OYUNCU ADIN</label>
+    <input id="onlineName" class="online-input" maxlength="20" autocomplete="nickname" placeholder="Adını yaz…">
+    <div class="online-actions"><button class="primary" id="onlineCreate" type="button">ODA OLUŞTUR</button></div>
+    <div class="online-join"><label class="online-label" for="onlineCode">ARKADAŞININ ODA KODU</label><div class="online-code-row"><input id="onlineCode" class="online-input" maxlength="8" autocomplete="off" placeholder="ÖRN. A7K9Q2"><button class="ghost" id="onlineJoin" type="button">KATIL</button></div></div>
+    <p id="onlineSetupFeedback" class="career-feedback" aria-live="polite"></p>
+   </div>
+   <div id="onlineRoom" class="hidden">
+    <div class="online-room-head"><div><span class="online-label">ODA KODU</span><strong id="onlineRoomCode" class="online-room-code">------</strong></div><button class="ghost" id="onlineCopy" type="button">KODU KOPYALA</button></div>
+    <p id="onlineStatus" class="career-feedback">Arkadaşın bekleniyor…</p>
+    <div id="onlinePlayers" class="online-players"></div>
+    <div id="onlineGame" class="hidden">
+     <div class="career-top"><span id="onlineRound">TUR 1 / 10</span><strong>CANLI SKOR</strong></div>
+     <div class="online-scoreboard" id="onlineScores"></div>
+     <div class="career-clubs" id="onlineClues"></div>
+     <p id="onlinePrompt" class="career-prompt">Bu takımlarda forma giymiş futbolcuyu ilk bulan kazanır.</p>
+     <div class="career-answer"><input id="onlineAnswer" class="online-input" autocomplete="off" placeholder="Futbolcu adını yaz…"><button class="primary" id="onlineSubmit" type="button">CEVAPLA</button></div>
+     <div class="career-actions"><button class="ghost" id="onlineHint" type="button">YENİ TAKIM AÇ</button><button class="ghost" id="onlinePass" type="button">TURU GEÇ</button></div>
+     <div id="onlineFeedback" class="career-feedback" aria-live="polite"></div>
+     <button class="primary hidden" id="onlineNext" type="button">SONRAKİ TUR →</button>
+    </div>
+    <div class="online-actions"><button class="primary" id="onlineStart" type="button" disabled>OYUNU BAŞLAT</button><button class="ghost" id="onlineLeave" type="button">ODADAN AYRIL</button></div>
+   </div>
+   <div id="onlineConfig" class="online-config-note">Online oyun için Supabase bağlantısı henüz yapılandırılmadı.</div>
+  </div>
+  <p class="career-footnote">Oyun bağlantısı koparsa aynı oda koduyla yeniden katılabilirsin. Her oda iki oyuncu ve 10 tur içindir.</p>
+ </div>
 </section><section class="tab-panel" id="squadPanel"><div class="squad-wrap"><div class="squad-head"><div class="eyebrow">KADRONU KUR · SAHAYA ÇIK</div><h2>11 OYUNCU. TEK SAHA.</h2><p class="squad-note">Oyuncu adını yaz, veritabanından doğrula ve kariyer geçmişine dayalı tahmini reytingini gör. İki kadro tamamlanınca simülasyonu başlat.</p></div><div class="squad-builder-layout"><div class="squad-grid" id="squadGrid"></div><aside class="squad-presets"><h3>HAZIR TAKIMLAR</h3><p>Hazır ilk 11'i yükle veya teknik direktörünü seçerek kadronu hızlıca oluştur.</p>
 <div class="preset-team"><label for="presetHome">TAKIM 1 · EV SAHİBİ</label><select id="presetHome"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerHome">TEKNİK DİREKTÖR</label><select id="managerHome"></select><div class="preset-manager-info" id="managerHomeInfo"></div><button class="preset-load" type="button" id="loadHomePreset">TAKIM 1'E YÜKLE</button></div>
 <div class="preset-team"><label for="presetAway">TAKIM 2 · DEPLASMAN</label><select id="presetAway"><option value="">Hazır takım seç…</option><option value="real">Real Madrid · 2026/27</option><option value="barca">Barcelona · 2026/27</option><option value="city">Manchester City · 2026/27</option><option value="liverpool">Liverpool · 2026/27</option></select><label for="managerAway">TEKNİK DİREKTÖR</label><select id="managerAway"></select><div class="preset-manager-info" id="managerAwayInfo"></div><button class="preset-load" type="button" id="loadAwayPreset">TAKIM 2'YE YÜKLE</button></div>
@@ -863,7 +896,7 @@ async function startSquadMatch(){
  matchTimer=setInterval(matchTick,1000);
 }
 function activateModeTab(mode){
- const modes=["quiz","squad","career"];
+ const modes=["quiz","squad","career","online"];
  for(const name of modes){
   $(name+"Tab").classList.toggle("active",name===mode);
   $(name+"Panel").classList.toggle("active",name===mode);
@@ -978,19 +1011,14 @@ function submitCareerAnswer(){
  if(answer===norm(careerCurrent.name))finishCareerRound(true);
  else{$("careerFeedback").textContent="Bu oyuncu değil. Bir daha dene veya yeni ipucu aç.";$("careerFeedback").className="career-feedback bad"}
 }
-$("careerTab").addEventListener("click",async()=>{
- ["quizTab","squadTab","careerTab"].forEach(id=>$(id).classList.toggle("active",id==="careerTab"));
- ["quizPanel","squadPanel","careerPanel"].forEach(id=>$(id).classList.toggle("active",id==="careerPanel"));
- if(!careerRounds.length)await startCareerMode();
-});
-$("quizTab").addEventListener("click",()=>{$("careerTab").classList.remove("active");$("careerPanel").classList.remove("active")});
-$("squadTab").addEventListener("click",()=>{$("careerTab").classList.remove("active");$("careerPanel").classList.remove("active")});
+
 $("careerAnswer").addEventListener("input",renderCareerSuggestions);
 $("careerAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitCareerAnswer()}if(e.key==="Escape")$("careerSuggestions").classList.remove("open")});
 $("careerTab").addEventListener("click",async()=>{
  activateModeTab("career");
  if(!careerRounds.length)await startCareerMode();
 });
+$("onlineTab").addEventListener("click",()=>activateModeTab("online"));
 $("careerSubmit").addEventListener("click",submitCareerAnswer);
 $("careerHint").addEventListener("click",()=>{if(careerLocked||careerRevealed>=careerCurrent.clubs.length)return;careerRevealed++;renderCareerClubs()});
 $("careerPass").addEventListener("click",()=>finishCareerRound(false,true));
@@ -998,4 +1026,7 @@ $("careerNext").addEventListener("click",()=>{if(careerRoundIndex<careerRounds.l
 
 
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./online.js"></script>
 </body></html>
