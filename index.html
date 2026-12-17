@@ -502,8 +502,8 @@ async function ensureSquadDatabase(){
   const names=[...new Set(data.players.filter(p=>p&&typeof p.name==="string").map(p=>p.name))];
   const entries=[];
   for(const name of names){
-   const full=norm(name);if(full)entries.push(full+"\\t"+name);
-   for(const part of name.split(/\\s+/)){const token=norm(part);if(token&&token!==full)entries.push(token+"\\t"+name)}
+   const full=norm(name);if(full)entries.push(full+"\t"+name);
+   for(const part of name.split(/\s+/)){const token=norm(part);if(token&&token!==full)entries.push(token+"\t"+name)}
   }
   entries.sort();
   playerIndex=nextIndex;playerMeta=nextMeta;clubNameSet=new Set(data.clubs.map(norm));
