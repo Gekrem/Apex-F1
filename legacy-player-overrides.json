@@ -310,7 +310,7 @@
         "FC Barcelona",
         "Inter Milan",
         "Juventus FC",
-        "AFC Ajax"
+        "Ajax Amsterdam"
       ],
       "sources": [
         "https://www.fcbarcelona.com/en/news/3529773/ibrahimovic-calls-time-on-his-playing-career/amp",
@@ -796,6 +796,28 @@
       ],
       "sources": [
         "https://www.fotmob.com/players/25597/goran-pandev"
+      ]
+    },
+    {
+      "name": "Jonathan Woodgate",
+      "clubs": [
+        "Real Madrid",
+        "Tottenham Hotspur"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/es-ES/el-club/historia/leyendas-futbol/jonathan-woodgate",
+        "https://www.tottenhamhotspur.com/news/990306/exclusive-interview-jonathan-woodgate"
+      ]
+    },
+    {
+      "name": "Thiago Motta",
+      "clubs": [
+        "Inter Milan",
+        "Paris Saint-Germain"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0254-0d7db99a531b-9726ed4712f0-1000--guarin-and-palombo-in-motta-out-for-inter/",
+        "https://editorial.uefa.com/resources/0282-184079e97393-127f15886394-1000/ucl_202223_facts_md13.pdf#page=7"
       ]
     }
   ]
