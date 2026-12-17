@@ -474,7 +474,7 @@ const readyTeams={
  real:{name:"Real Madrid",players:["Thibaut Courtois","Trent Alexander-Arnold","Ibrahima Konaté","Dean Huijsen","Álvaro Carreras","Aurélien Tchouaméni","Federico Valverde","Jude Bellingham","Vinícius Júnior","Kylian Mbappé","Brahim Díaz"]},
  barca:{name:"Barcelona",players:["Joan García","Jules Koundé","Pau Cubarsí","Andreas Christensen","Alejandro Balde","Frenkie de Jong","Pedri","Fermín López","Lamine Yamal","Gabriel Jesus","Raphinha"]},
  city:{name:"Manchester City",players:["Gianluigi Donnarumma","Rico Lewis","Rúben Dias","Marc Guéhi","Rayan Aït-Nouri","Mateo Kovačić","Elliot Anderson","Rayan Cherki","Jérémy Doku","Erling Haaland","Phil Foden"]},
- liverpool:{name:"Liverpool",players:["Alisson Becker","Jeremie Frimpong","Virgil van Dijk","Jérémy Jacquet","Milos Kerkez","Alexis Mac Allister","Ryan Gravenberch","Florian Wirtz","Bradley Barcola","Alexander Isak","Cody Gakpo"]}
+ liverpool:{name:"Liverpool",players:["Giorgi Mamardashvili","Jeremie Frimpong","Virgil van Dijk","Jérémy Jacquet","Milos Kerkez","Alexis Mac Allister","Ryan Gravenberch","Florian Wirtz","Bradley Barcola","Alexander Isak","Cody Gakpo"]}
 };
 const managerData={
  mourinho:{name:"José Mourinho",style:"Savunma disiplini · geçiş hücumu",rating:94,bonus:2.2},
@@ -604,10 +604,11 @@ function updateSquadSummary(){
 }
 let attackState=null,goalFlashTimer=null;
 function addMatchEvent(message){const box=$("matchEvents");const p=document.createElement("p");p.textContent=message;box.prepend(p);while(box.children.length>35)box.lastChild.remove()}
-function teamStrength(team){
+function teamStrength(team,teamIndex){
  const avg=team.reduce((a,p)=>a+p.rating,0)/11+(selectedManagers[team]?.bonus||0);
- const attack=[team[7],team[8],team[9],team[10]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/4;
- const defense=[team[0],team[1],team[2],team[3],team[4]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/5;
+ const managerBonus=selectedManagers[teamIndex]?.bonus||0;
+ const attack=[team[7],team[8],team[9],team[10]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/4+managerBonus;
+ const defense=[team[0],team[1],team[2],team[3],team[4]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/5+managerBonus*.65;
  return {avg,attack,defense};
 }
 function movePitchBall(team,progress){
@@ -640,7 +641,7 @@ function resetPitch(){
 function matchTick(){
  if(!matchRunning)return;matchElapsed++;
  const minute=Math.min(90,Math.floor(matchElapsed/matchDuration*90));
- const home=teamStrength(squads[0]),away=teamStrength(squads[1]);
+ const home=teamStrength(squads[0],0),away=teamStrength(squads[1],1);
  if(!attackState){
   const attackRate=.16*(90/matchDuration);
   if(Math.random()<attackRate){
