@@ -95,7 +95,7 @@ makeRound("Borussia Dortmund","Real Madrid","BVB","RMA",["Jude Bellingham","Achr
 ];
 let order=[],idx=0,score=0,seconds=25,clock=null,locked=false,hinted=false;
 const $=id=>document.getElementById(id);
-function norm(s){return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
+function norm(s){return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
 const allPlayers=[...new Set(rounds.flatMap(r=>r.answers))].sort((a,b)=>a.localeCompare(b,'tr'));
 function hideSuggestions(){$('suggestions').classList.remove('open');$('suggestions').innerHTML=''}
 function renderSuggestions(){
