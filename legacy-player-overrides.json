@@ -819,6 +819,27 @@
         "https://www.uefa.com/uefachampionsleague/news/0254-0d7db99a531b-9726ed4712f0-1000--guarin-and-palombo-in-motta-out-for-inter/",
         "https://editorial.uefa.com/resources/0282-184079e97393-127f15886394-1000/ucl_202223_facts_md13.pdf#page=7"
       ]
+    },
+    {
+      "name": "Wesley Sneijder",
+      "clubs": [
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/es-ES/el-club/historia/leyendas-futbol/wesley-benjamin-sneijder",
+        "https://www.galatasaray.org/haber/futbol/super-lig/wesley-sneijder-dort-ayri-ulkede-derbi-tecrubesi/30051"
+      ]
+    },
+    {
+      "name": "Gheorghe Hagi",
+      "clubs": [
+        "Real Madrid",
+        "Galatasaray"
+      ],
+      "sources": [
+        "https://www.galatasaray.org/haber/galatasaray-haberleri/gheorghe-hagi-kimdir/1430",
+        "https://www.uefa.com/multimediafiles/download/publications/uefa/uefamedia/75/74/66/757466_download.pdf#page=104"
+      ]
     }
   ]
 }
