@@ -480,6 +480,39 @@ function submit(){
 }
 $('startBtn').addEventListener('click',startGame);$('submit').addEventListener('click',submit);$('answer').addEventListener('input',renderSuggestions);$('answer').addEventListener('focus',renderSuggestions);$('answer').addEventListener('blur',()=>setTimeout(hideSuggestions,120));$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){hideSuggestions();submit()}else if(e.key==='Escape')hideSuggestions()});$('hint').addEventListener('click',()=>{if(locked||hinted)return;hinted=true;score=Math.max(0,score-2);$('score').textContent=score;$('feedback').textContent=activeRounds[order[idx]].hint;$('feedback').className='feedback';$('hint').disabled=true});$('pass').addEventListener('click',()=>endRound(false,'Pas geçtin.'));$('next').addEventListener('click',()=>{idx++;loadRound()});$('restart').addEventListener('click',startGame);
 
+/* Shared, validated database loader for squad mode. */
+let squadDbPromise=null;
+async function ensureSquadDatabase(){
+ if(playerDb&&searchEntries.length&&playerMeta.size)return true;
+ if(squadDbPromise)return squadDbPromise;
+ squadDbPromise=(async()=>{
+  const response=await fetch("./players-db.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Oyuncu veritabanı yüklenemedi (HTTP "+response.status+").");
+  const data=await response.json();
+  if(!data||!Array.isArray(data.players)||data.players.length<10000||!Array.isArray(data.clubs))throw new Error("Oyuncu veritabanı eksik veya hatalı.");
+  const nextIndex=new Map(),nextMeta=new Map();
+  for(const p of data.players){
+   if(!p||typeof p.name!=="string"||!Array.isArray(p.clubs))continue;
+   const key=norm(p.name);if(!key)continue;
+   if(!nextIndex.has(key))nextIndex.set(key,[]);
+   nextIndex.get(key).push(new Set(p.clubs.map(norm)));
+   nextMeta.set(key,{name:p.name,clubs:p.clubs});
+  }
+  if(nextIndex.size<10000)throw new Error("Oyuncu kayıtları doğrulanamadı.");
+  const names=[...new Set(data.players.filter(p=>p&&typeof p.name==="string").map(p=>p.name))];
+  const entries=[];
+  for(const name of names){
+   const full=norm(name);if(full)entries.push(full+"\\t"+name);
+   for(const part of name.split(/\\s+/)){const token=norm(part);if(token&&token!==full)entries.push(token+"\\t"+name)}
+  }
+  entries.sort();
+  playerIndex=nextIndex;playerMeta=nextMeta;clubNameSet=new Set(data.clubs.map(norm));
+  allPlayers=names;searchEntries=entries.filter((e,i)=>i===0||e!==entries[i-1]);
+  playerDb=true;return true;
+ })();
+ try{return await squadDbPromise}finally{squadDbPromise=null}
+}
+
 /* Squad mode: validated against the local player database. Ratings are estimates, not official game ratings. */
 
 const readyTeams={
@@ -727,9 +760,13 @@ function matchTick(){
  $("matchClock").textContent=String(Math.floor(matchElapsed/60)).padStart(2,"0")+":"+String(matchElapsed%60).padStart(2,"0")+" / "+String(Math.floor(matchDuration/60)).padStart(2,"0")+":"+String(matchDuration%60).padStart(2,"0");
  if(matchElapsed>=matchDuration){matchRunning=false;matchEnded=true;clearInterval(matchTimer);$("pauseMatch").disabled=true;$("matchStatus").textContent="MAÇ BİTTİ · "+(goals[0]===goals[1]?"BERABERLİK":goals[0]>goals[1]?"EV SAHİBİ KAZANDI":"DEPLASMAN KAZANDI");$("pitchPossession").textContent="MAÇ TAMAMLANDI";addMatchEvent("🏁 Hakem bitiş düdüğünü çaldı.");}
 }
-function startSquadMatch(){
- if(!playerDb){alert("Oyuncu veritabanı yüklenemedi. Önce ana oyunu bir kez başlatıp veritabanını yükle.");return}
- if(squads.some(team=>team.some(p=>!p))){alert("Maç için iki takımın da 11 oyuncusu doğrulanmış olmalı.");return}
+async function startSquadMatch(){
+ try{await ensureSquadDatabase()}catch(e){$("matchStatus").textContent="Oyuncu veritabanı yüklenemedi: "+e.message;return}
+ if(squads.some(team=>team.length!==11||team.some(p=>!p||!p.name||!Number.isFinite(p.rating)))){$("matchStatus").textContent="Maç için iki takımın da 11 doğrulanmış oyuncusu olmalı. Eksik veya hatalı seçimleri tamamla.";return}
+ for(let t=0;t<2;t++){
+  const keys=squads[t].map(p=>norm(p.name));
+  if(new Set(keys).size!==11){$("matchStatus").textContent=(t===0?"Ev sahibi":"Deplasman")+" kadrosunda aynı oyuncu birden fazla seçilmiş.";return}
+ }
  clearInterval(matchTimer);matchDuration=Number($("matchDuration").value);matchElapsed=0;goals=[0,0];matchRunning=true;matchEnded=false;
  $("homeScore").textContent="0";$("awayScore").textContent="0";$("matchClock").textContent="00:00 / "+(matchDuration===90?"01:30":"03:00");
  $("matchEvents").innerHTML="";resetPitch();$("matchStatus").textContent="YAPAY ZEKÂ MAÇ SİMÜLASYONU · "+Math.round(squads[0].reduce((a,p)=>a+p.rating,0)/11)+" OVR - "+Math.round(squads[1].reduce((a,p)=>a+p.rating,0)/11)+" OVR";
@@ -737,7 +774,19 @@ function startSquadMatch(){
  matchTimer=setInterval(matchTick,1000);
 }
 $("quizTab").addEventListener("click",()=>{$("quizTab").classList.add("active");$("squadTab").classList.remove("active");$("quizPanel").classList.add("active");$("squadPanel").classList.remove("active")});
-$("squadTab").addEventListener("click",async()=>{$("squadTab").classList.add("active");$("quizTab").classList.remove("active");$("squadPanel").classList.add("active");$("quizPanel").classList.remove("active");if(!playerDb){$("matchStatus").textContent="Oyuncu veritabanı yükleniyor…";try{const response=await fetch("./players-db.json");const data=await response.json();clubNameSet=new Set(data.clubs.map(norm));playerIndex=new Map();playerMeta=new Map();for(const p of data.players){const key=norm(p.name);if(!playerIndex.has(key))playerIndex.set(key,[]);playerIndex.get(key).push(new Set(p.clubs.map(norm)));playerMeta.set(key,{name:p.name,clubs:p.clubs})}allPlayers=data.players.map(p=>p.name);const entries=[];for(const name of allPlayers){const full=norm(name);entries.push(full+"\t"+name);for(const part of name.split(/\s+/)){const token=norm(part);if(token&&token!==full)entries.push(token+"\t"+name)}}entries.sort();searchEntries=entries.filter((e,i)=>i===0||e!==entries[i-1]);playerDb=true;buildSquadUI();$("matchStatus").textContent="Veritabanı hazır · 27 binden fazla oyuncu aranabilir."}catch(e){$("matchStatus").textContent="Oyuncu veritabanı yüklenemedi. Sayfayı yenile."}}});
+$("squadTab").addEventListener("click",async()=>{
+ $("squadTab").classList.add("active");$("quizTab").classList.remove("active");
+ $("squadPanel").classList.add("active");$("quizPanel").classList.remove("active");
+ $("matchStatus").textContent="Oyuncu veritabanı doğrulanıyor…";
+ try{
+  await ensureSquadDatabase();
+  buildSquadUI();updateSquadSummary();
+  $("matchStatus").textContent="Veritabanı hazır · "+allPlayers.length.toLocaleString("tr-TR")+" oyuncu aranabilir.";
+ }catch(e){
+  $("matchStatus").textContent="Veritabanı hatası: "+e.message+" Sayfayı yenileyip tekrar dene.";
+  console.error("Kadro veritabanı yükleme hatası:",e);
+ }
+});
 $("startMatch").addEventListener("click",startSquadMatch);
 $("pauseMatch").addEventListener("click",()=>{if(!matchRunning)return;matchRunning=false;clearInterval(matchTimer);$("pauseMatch").textContent="DEVAM ET";$("matchStatus").textContent="MAÇ DURAKLATILDI";$("pauseMatch").onclick=null;$("pauseMatch").addEventListener("click",resumeMatch,{once:true})});
 function resumeMatch(){if(matchEnded)return;matchRunning=true;$("pauseMatch").textContent="DURAKLAT";$("matchStatus").textContent="MAÇ DEVAM EDİYOR";matchTimer=setInterval(matchTick,1000)}
