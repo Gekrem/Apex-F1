@@ -21,12 +21,12 @@ jobs:
         run: python scripts/build_career_order.py
       - name: Commit generated database
         run: |
-          if git diff --quiet -- career-order.json; then
+          git add -f career-order.json
+          if git diff --cached --quiet; then
             echo "Career order database is already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add career-order.json
           git commit -m "Build chronological career order database"
           git push
