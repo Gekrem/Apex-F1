@@ -45,6 +45,12 @@ def main():
     if len(club_names) < 100:
         raise RuntimeError(f"Club tablosu eksik: {len(club_names)}")
 
+    # Career output is keyed by normalized display name. Exclude collisions
+    # rather than silently overwriting one player's history with another's.
+    name_counts = defaultdict(int)
+    for name in player_by_id.values():
+        name_counts[norm(name)] += 1
+
     first_appearance = {}
     for row in read_gzip_csv("appearances.csv.gz"):
         player_id = str(row.get("player_id", "")).strip()
@@ -61,6 +67,8 @@ def main():
         by_player[player_id].append((date, club_names[club_id]))
     result = {}
     for player_id, history in by_player.items():
+        if name_counts[norm(player_by_id[player_id])] != 1:
+            continue
         history.sort(key=lambda item: (item[0], item[1].casefold()))
         clubs, seen = [], set()
         for date, name in history:
