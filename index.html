@@ -19,7 +19,7 @@
 <header class="topbar"><div class="brand"><div class="brand-mark">2×1</div><div>İKİ TAKIM <em>1 OYUNCU</em></div></div><div class="top-right"><span class="pill">⚽ FUTBOL BİLGİ YARIŞMASI</span><span class="pill">TR</span></div></header>
 <section class="hero"><div class="eyebrow">Futbol hafızana güveniyor musun?</div><h1>İKİ TAKIM.<br><span>TEK OYUNCU.</span></h1><p>İki forma. Tek doğru bağlantı. Süre senin rakibin.</p></section>
 <main class="game">
-<div id="start" class="start-screen"><div class="eyebrow">MEYDAN OKUMA BAŞLIYOR</div><h2>Ortak oyuncuyu bul.</h2><p>54 takım eşleşmesi ve 150'den fazla oyuncu kaydı arasından seçilen 10 turda, iki takımda da forma giymiş bir futbolcunun adını yaz.</p><button class="primary" id="startBtn">OYUNA BAŞLA&nbsp; →</button></div>
+<div id="start" class="start-screen"><div class="eyebrow">MEYDAN OKUMA BAŞLIYOR</div><h2>Ortak oyuncuyu bul.</h2><p>Geniş oyuncu veritabanından seçilen 10 turda, iki takımda da forma giymiş bir futbolcunun adını yaz.</p><button class="primary" id="startBtn">OYUNA BAŞLA&nbsp; →</button></div>
 <div id="play" class="hidden">
 <div class="game-head"><div class="round-label">TUR <strong id="round">1 / 10</strong></div><div class="score">PUAN <span id="score">0</span></div><div class="round-label">⏱ <strong id="seconds">25</strong> sn</div></div>
 <div class="timer-wrap"><div class="timer" id="timer"></div></div>
@@ -31,7 +31,7 @@
 <div id="after" class="after"><h3 id="resultTitle">DOĞRU CEVAP!</h3><p id="resultText"></p><button class="primary" id="next">SONRAKİ TUR →</button></div>
 </div>
 </main>
-<section class="how"><article><b>01 / İKİ TAKIM</b><span>54 farklı takım eşleşmesinden biri gelir; her turda iki kulüpte de oynamış bir futbolcu bul.</span></article><article><b>02 / OYUNCUYU BUL</b><span>İki takımda da forma giymiş bir futbolcunun adını yaz.</span></article><article><b>03 / PUANINI TOPLA</b><span>Süre bitmeden doğru cevap ver, 10 tur sonunda skorunu gör.</span></article></section>
+<section class="how"><article><b>01 / İKİ TAKIM</b><span>Her turda iki kulüpte de forma giymiş bir futbolcu bul.</span></article><article><b>02 / OYUNCUYU BUL</b><span>İki takımda da forma giymiş bir futbolcunun adını yaz.</span></article><article><b>03 / PUANINI TOPLA</b><span>Süre bitmeden doğru cevap ver, 10 tur sonunda skorunu gör.</span></article></section>
 <footer class="footer">İKİ TAKIM 1 OYUNCU · Futbol bilgini konuştur. <br>Bu bağımsız bir futbol bilgi oyunudur; kulüp ve liglerle bağlantılı değildir.</footer>
 </div>
 <div class="modal" id="endModal"><div class="modal-card"><div class="eyebrow">MAÇ TAMAMLANDI</div><h3 id="finalTitle">GÜZEL OYUN!</h3><p id="finalText"></p><button class="primary" id="restart">YENİDEN OYNA ↻</button></div></div>
@@ -95,6 +95,7 @@ makeRound("Aston Villa","Manchester City","AVL","MCI",["Jack Grealish","James Mi
 makeRound("Borussia Dortmund","Real Madrid","BVB","RMA",["Jude Bellingham","Achraf Hakimi","Nuri Sahin"],"İngiliz orta saha Dortmund'dan Madrid'e geçti.")
 ];
 let order=[],idx=0,score=0,seconds=25,clock=null,locked=false,hinted=false;
+function shuffleIndices(length){const values=Array.from({length},(_,i)=>i);for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]];}return values;}
 const $=id=>document.getElementById(id);
 const imageCache=new Map();
 async function findWikiImage(name,kind){
@@ -222,7 +223,7 @@ for(const name of allPlayers){
 }
 entries.sort();
 searchEntries=entries.filter((entry,i)=>i===0||entry!==entries[i-1]);
-playerDb=true;$('startBtn').textContent='OYUNA BAŞLA →'}activeRounds=rounds.filter(r=>allPlayers.some(name=>playerHasBoth(name,r)));if(activeRounds.length<10)throw new Error('Doğrulanmış eşleşme sayısı 10 turun altında.');order=[...Array(activeRounds.length).keys()].sort(()=>Math.random()-.5);idx=0;score=0;$('score').textContent=score;$('start').classList.add('hidden');$('play').classList.remove('hidden');$('endModal').classList.remove('open');loadRound()}catch(error){$('startBtn').disabled=false;$('startBtn').textContent='TEKRAR DENE';alert(error.message)}}
+playerDb=true;$('startBtn').textContent='OYUNA BAŞLA →'}activeRounds=rounds.filter(r=>allPlayers.some(name=>playerHasBoth(name,r)));if(activeRounds.length<10)throw new Error('Doğrulanmış eşleşme sayısı 10 turun altında.');order=shuffleIndices(activeRounds.length);idx=0;score=0;$('score').textContent=score;$('start').classList.add('hidden');$('play').classList.remove('hidden');$('endModal').classList.remove('open');loadRound()}catch(error){$('startBtn').disabled=false;$('startBtn').textContent='TEKRAR DENE';alert(error.message)}}
 function loadRound(){if(idx>=10){finish();return}locked=false;hinted=false;seconds=25;const r=activeRounds[order[idx]];currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r));currentValidSet=new Set(currentValidNames.map(norm));$('round').textContent=(idx+1)+' / 10';$('seconds').textContent=seconds;$('team1').textContent=r.a;$('team2').textContent=r.b;loadClubLogo($('crest1'),r.a);loadClubLogo($('crest2'),r.b);$('answerGallery').innerHTML='';$('answer').value='';hideSuggestions();$('answer').disabled=false;$('submit').disabled=false;$('feedback').textContent='';$('feedback').className='feedback';$('after').classList.remove('show');$('hint').disabled=false;$('timer').style.width='100%';$('answer').focus();clearInterval(clock);clock=setInterval(tick,1000)}
 function tick(){seconds--;$('seconds').textContent=seconds;$('timer').style.width=(seconds/25*100)+'%';if(seconds<=0){endRound(false,'Süre doldu!')}}
 function finish(){clearInterval(clock);$('play').classList.add('hidden');$('finalTitle').textContent=score>=70?'FUTBOL HAFIZAN GÜÇLÜ!':score>=40?'İYİ OYUN!':'BİR TUR DAHA?';$('finalText').textContent='10 tur sonunda '+score+' puan topladın. '+(score>=80?'Harika bir performans!': 'Rekorunu geliştirmek için tekrar dene.');$('endModal').classList.add('open')}
