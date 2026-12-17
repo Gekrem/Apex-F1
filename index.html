@@ -211,6 +211,18 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:900px){.squad-builder-layout{grid-template-columns:1fr}.squad-presets{position:static;grid-row:1}.squad-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.squad-grid{grid-template-columns:1fr}.squad-presets{padding:12px}}
 
+
+/* Fluid match movement */
+.pitch-player{transition:transform .92s cubic-bezier(.22,.7,.25,1);will-change:transform}
+.pitch-player circle:not(.player-ring){transition:r .25s ease,fill .25s ease}
+.pitch-player.active-player circle:not(.player-ring){r:13;stroke-width:2.5}
+.pitch-player.active-player .player-ring{display:block;stroke:#fff;stroke-width:1.5;opacity:.9}
+.pitch-ball{transition:cx .72s cubic-bezier(.2,.75,.25,1),cy .72s cubic-bezier(.2,.75,.25,1)}
+#pitchArrowLine{transition:d .45s ease}
+@keyframes ballPulse{0%,100%{filter:drop-shadow(0 1px 1px #0009)}50%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 2px 2px #000)}}
+.pitch-ball{animation:ballPulse 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pitch-player,.pitch-ball{transition:none;animation:none}}
+
 </style>
 </head>
 <body>
@@ -611,9 +623,32 @@ function teamStrength(team,teamIndex){
  const defense=[team[0],team[1],team[2],team[3],team[4]].filter(Boolean).reduce((a,p)=>a+p.rating,0)/5+managerBonus*.65;
  return {avg,attack,defense};
 }
+const formationHome=[[95,260],[190,95],[175,205],[175,315],[190,425],[330,155],[345,260],[330,365],[570,115],[625,260],[570,405]];
+function animateOutfield(attackingTeam,ballX,ballY,progress){
+ [0,1].forEach(team=>{
+  const nodes=document.querySelectorAll(team===0?"#homePlayers .pitch-player":"#awayPlayers .pitch-player");
+  nodes.forEach((node,i)=>{
+   const [bx,by]=formationHome[i];
+   const mirrored=team===0?[bx,by]:[900-bx,520-by];
+   const direction=team===attackingTeam?1:-.34;
+   const push=team===attackingTeam?Math.min(1,progress/75):.16;
+   const targetX=mirrored[0]+(ballX-450)*direction*push*.55;
+   const targetY=mirrored[1]+(ballY-260)*push*.34+Math.sin(matchElapsed*.8+i*1.7+team)*7;
+   const lane=i===0?0:(i%2?1:-1);
+   const x=Math.max(35,Math.min(865,targetX+lane*Math.sin(matchElapsed*.55+i)*9));
+   const y=Math.max(35,Math.min(485,targetY+Math.cos(matchElapsed*.62+i*1.4)*10));
+   node.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
+   node.classList.toggle("active-player",team===attackingTeam&&i===(attackState?.step%10||9));
+  });
+ });
+}
+function resetPlayerPositions(){
+ [0,1].forEach(team=>{const nodes=document.querySelectorAll(team===0?"#homePlayers .pitch-player":"#awayPlayers .pitch-player");nodes.forEach((node,i)=>{const [x,y]=formationHome[i];node.setAttribute("transform","translate("+(team===0?x:900-x)+" "+(team===0?y:520-y)+")");node.classList.remove("active-player")})});
+}
 function movePitchBall(team,progress){
  const x=team===0?450+progress*3.65:450-progress*3.65;
  const y=260+Math.sin((matchElapsed+team*3)*.72)*75;
+ animateOutfield(team,x,y,progress);
  $("pitchBall").setAttribute("cx",Math.max(42,Math.min(858,x)));
  $("pitchBall").setAttribute("cy",Math.max(52,Math.min(468,y)));
  const endX=team===0?Math.min(860,x+85):Math.max(40,x-85);
@@ -634,7 +669,7 @@ function showGoal(team,scorer,minute){
  clearTimeout(goalFlashTimer);goalFlashTimer=setTimeout(()=>flash.classList.remove("show"),4000);
 }
 function resetPitch(){
- $("pitchBall").setAttribute("cx",450);$("pitchBall").setAttribute("cy",260);$("pitchPossession").textContent="MAÇ BAŞLAMADI";
+ $("pitchBall").setAttribute("cx",450);$("pitchBall").setAttribute("cy",260);resetPlayerPositions();$("pitchPossession").textContent="MAÇ BAŞLAMADI";
  $("pitchArrowLine").setAttribute("d","M450 260 L540 260");$("pitchArrowHead").setAttribute("d","M530 250 L545 260 L530 270");
  $("goalFlash").classList.remove("show");clearTimeout(goalFlashTimer);attackState=null;
 }
@@ -643,7 +678,7 @@ function matchTick(){
  const minute=Math.min(90,Math.floor(matchElapsed/matchDuration*90));
  const home=teamStrength(squads[0],0),away=teamStrength(squads[1],1);
  if(!attackState){
-  const attackRate=.16*(90/matchDuration);
+  const attackRate=.19*(90/matchDuration);
   if(Math.random()<attackRate){
    const diff=(home.attack-away.defense)-(away.attack-home.defense);
    const homeShare=Math.max(.35,Math.min(.65,.5+diff*.006));
@@ -656,7 +691,7 @@ function matchTick(){
   movePitchBall(attackState.team,attackState.step/attackState.total*100);
   if(attackState.step>=attackState.total){
    const team=attackState.team,own=team===0?home:away,opp=team===0?away:home;
-   const chance=Math.max(.08,Math.min(.22,.145+(own.attack-opp.defense)*.003));
+   const chance=Math.max(.11,Math.min(.27,.19+(own.attack-opp.defense)*.0032));
    if(Math.random()<chance){
     goals[team]++;$(team===0?"homeScore":"awayScore").textContent=goals[team];
     const scorer=chooseScorer(team);showGoal(team,scorer,minute);
