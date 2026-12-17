@@ -78,6 +78,18 @@ else:
 
 normalized_clubs = {norm(c) for c in clubs}
 
+# Regression checks for historic careers that were missing from the source export.
+for player_name, required_clubs in {
+    "Wesley Sneijder": ["Galatasaray", "Real Madrid"],
+    "Gheorghe Hagi": ["Galatasaray", "Real Madrid"],
+}.items():
+    records = by_name.get(norm(player_name), [])
+    if not any(all(norm(club) in record for club in required_clubs) for record in records):
+        errors.append(f"{player_name}: missing verified career pairing {required_clubs}")
+
+if answer_aliases.get("George Hagi") != "Gheorghe Hagi":
+    errors.append("George Hagi input alias is missing")
+
 
 def canonical_team(team):
     for candidate in team_aliases.get(team, [team]):
