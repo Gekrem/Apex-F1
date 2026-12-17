@@ -594,22 +594,45 @@ function buildSquadUI(){
   positions.forEach(([pos,label],i)=>{
    const row=document.createElement("div");row.className="squad-slot";
    const tag=document.createElement("span");tag.className="slot-pos";tag.textContent=pos;
-   const input=document.createElement("input");input.className="squad-name";input.placeholder=(i+1)+". "+label+" — oyuncu adı";input.autocomplete="off";input.setAttribute("aria-label",team+" "+label);
-   const rating=document.createElement("span");rating.className="slot-rating";rating.textContent="—";
+   const input=document.createElement("input");input.className="squad-name";
+   input.placeholder=(i+1)+". "+label+" — oyuncu adı";input.autocomplete="off";
+   input.setAttribute("aria-label",team+" "+label);
+   const rating=document.createElement("span");rating.className="slot-rating";
    const list=document.createElement("div");list.className="slot-suggestions";
-   input.addEventListener("input",()=>{squads[t][i]=null;rating.textContent="—";const q=norm(input.value);list.innerHTML="";if(q.length<2){list.classList.remove("open");updateSquadSummary();return}
-    const found=findPlayerCandidates(q,80).filter(n=>norm(n).includes(q)).slice(0,7);
-    found.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",()=>selectSquadPlayer(t,i,name,input,rating,list));list.appendChild(b)});
-    if(!found.length){const b=document.createElement("button");b.textContent="Eşleşme yok — yazımı kontrol et";b.disabled=true;list.appendChild(b)}
+   const selected=squads[t][i];
+   if(selected){input.value=selected.name;rating.textContent=selected.rating}
+   input.addEventListener("input",()=>{
+    squads[t][i]=null;rating.textContent="—";
+    row.querySelector(".slot-error")?.remove();
+    const q=norm(input.value.trim());list.innerHTML="";
+    if(q.length<2){list.classList.remove("open");updateSquadSummary();return}
+    const found=findPlayerCandidates(q,100).slice(0,8);
+    found.forEach(name=>{
+     const b=document.createElement("button");b.type="button";b.textContent=name;
+     b.addEventListener("mousedown",ev=>ev.preventDefault());
+     b.addEventListener("click",()=>selectSquadPlayer(t,i,name,input,rating,list));
+     list.appendChild(b);
+    });
+    if(!found.length){const b=document.createElement("button");b.type="button";b.textContent="Oyuncu bulunamadı — yazımı kontrol et";b.disabled=true;list.appendChild(b)}
     list.classList.add("open");updateSquadSummary();
    });
-   input.addEventListener("blur",()=>setTimeout(()=>list.classList.remove("open"),160));
-   input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const first=list.querySelector("button:not(:disabled)");if(first)first.click()}});
+   input.addEventListener("blur",()=>setTimeout(()=>list.classList.remove("open"),180));
+   input.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){
+     e.preventDefault();
+     const exact=allPlayers.find(n=>norm(n)===norm(input.value.trim()));
+     const first=list.querySelector("button:not(:disabled)");
+     if(exact)selectSquadPlayer(t,i,exact,input,rating,list);
+     else if(first)first.click();
+    }else if(e.key==="Escape")list.classList.remove("open");
+   });
    row.append(tag,input,rating,list);slots.appendChild(row);
   });
-  const summary=document.createElement("div");summary.className="squad-summary";summary.innerHTML='<span>KADRO ORTALAMASI</span><span class="squad-ovr" id="ovr'+t+'">—</span>';
+  const summary=document.createElement("div");summary.className="squad-summary";
+  summary.innerHTML='<span>KADRO ORTALAMASI</span><span class="squad-ovr" id="ovr'+t+'">—</span>';
   card.append(slots,summary);grid.appendChild(card);
  });
+ updateSquadSummary();
 }
 function selectSquadPlayer(team,index,name,input,rating,list){
  const key=norm(name);
