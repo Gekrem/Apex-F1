@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def norm(value):
     value = unicodedata.normalize("NFD", str(value).lower().replace("ı", "i"))
-    return "".join(ch for ch in value if not unicodedata.combining(ch) and ch.isalnum())
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]", "", value)
 
 
 def fail(errors):
