@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "description": "Manually reviewed legacy player club histories. Each club pair is backed by cited club, federation, UEFA or established statistical sources.",
+  "players": [
+    {
+      "name": "Andrea Pirlo",
+      "clubs": [
+        "AC Milan",
+        "Juventus FC"
+      ],
+      "sources": [
+        "https://www.figc.it/it/museo-del-calcio/hall-of-fame/le-stelle/andrea-pirlo",
+        "https://www.acmilan.com/en/club/legends/players/pirlo"
+      ]
+    },
+    {
+      "name": "Ronaldinho",
+      "clubs": [
+        "FC Barcelona",
+        "AC Milan",
+        "Paris Saint-Germain"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/barca-legends/players/1493844/ronaldinho"
+      ]
+    },
+    {
+      "name": "Ruud van Nistelrooy",
+      "clubs": [
+        "Manchester United",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/rutgerus-johannes-martinus-van-nistelrooy"
+      ]
+    },
+    {
+      "name": "Claude Makelele",
+      "clubs": [
+        "Real Madrid",
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/claude-makelele/",
+        "https://www.uefa.com/uefachampionsleague/news/0254-0d7b34e7cabb-cbe9cd5916f1-1000--makelele-makes-chelsea-move/"
+      ]
+    },
+    {
+      "name": "Aaron Ramsey",
+      "clubs": [
+        "Arsenal FC",
+        "Juventus FC"
+      ],
+      "sources": [
+        "https://www.ogcnice.com/en/fiche/4065/aaron-ramsey.html",
+        "https://www.skysports.com/aaron-ramsey"
+      ]
+    },
+    {
+      "name": "Gianluca Zambrotta",
+      "clubs": [
+        "Juventus FC",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.uefa.com/newsfiles/461350.pdf"
+      ]
+    },
+    {
+      "name": "Patrick Kluivert",
+      "clubs": [
+        "Ajax Amsterdam",
+        "AC Milan",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/barca-legends/players/1486625/kluivert",
+        "https://www.uefa.com/news/0250-0c50fb8cb2d6-af5a8f8137ea-1000--ambassador-patrick-kluivert/"
+      ]
+    },
+    {
+      "name": "Hakan Şükür",
+      "clubs": [
+        "Galatasaray",
+        "Inter"
+      ],
+      "sources": [
+        "https://www.tff.org/Default.aspx?kisiID=22411&pageId=526",
+        "https://portal.iffhs.com/posts/381"
+      ]
+    },
+    {
+      "name": "Roberto Carlos",
+      "clubs": [
+        "Real Madrid",
+        "Fenerbahce"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/roberto-carlos-da-silva",
+        "https://www.uefa.com/news-media/news/01c2-0e6e531a1ae1-b1897852b1be-1000--roberto-carlos-to-join-fenerbahce/"
+      ]
+    },
+    {
+      "name": "Hernán Crespo",
+      "clubs": [
+        "Chelsea FC",
+        "Inter"
+      ],
+      "sources": [
+        "https://www.fotmob.com/players/35561/hernan-crespo"
+      ]
+    },
+    {
+      "name": "Juan Sebastián Verón",
+      "clubs": [
+        "Chelsea FC",
+        "Inter"
+      ],
+      "sources": [
+        "https://www.inter.it/en/archivio_giocatore/G0767",
+        "https://www.stamford-bridge.com/player/player.php?firstname=Juan+Sebastian&id=558&surname=Veron"
+      ]
+    },
+    {
+      "name": "Thierry Henry",
+      "clubs": [
+        "Arsenal FC",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/1143840/fc-barcelona-legends-thierry-henry",
+        "https://www.uefa.com/uefachampionsleague/news/024f-0e998b5a66c9-a7c946554f99-1000--champions-league-100-club-thierry-henry/"
+      ]
+    },
+    {
+      "name": "Marc Overmars",
+      "clubs": [
+        "AFC Ajax",
+        "Arsenal FC",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0254-0d7b67e7612b-c47ad0afffdd-1000--overmars-calls-it-a-day/"
+      ]
+    },
+    {
+      "name": "Diego Costa",
+      "clubs": [
+        "Atlético de Madrid",
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://fbref.com/en/players/a190d597/Diego-Costa",
+        "https://www.chelseafc.com/en/news/article/every-spanish-player-to-represent-chelsea"
+      ]
+    },
+    {
+      "name": "Tiago Mendes",
+      "clubs": [
+        "Atlético de Madrid",
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://playedforboth.com/played-for-both/atletico-madrid-vs-chelsea-fc"
+      ]
+    },
+    {
+      "name": "Christian Panucci",
+      "clubs": [
+        "AS Roma",
+        "Real Madrid"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/christian-panucci/",
+        "https://www.uefa.com/news-media/news/01e8-0f85fb6b1c91-f4c4205e5b06-1000--panucci-calls-time-on-career/"
+      ]
+    },
+    {
+      "name": "Filippo Inzaghi",
+      "clubs": [
+        "Juventus FC",
+        "AC Milan"
+      ],
+      "sources": [
+        "https://www.acmilan.com/en/hall-of-fame/inductees/filippo-inzaghi"
+      ]
+    },
+    {
+      "name": "Johan Cruyff",
+      "clubs": [
+        "Ajax Amsterdam",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/fitxa/648131/johan-cruyff"
+      ]
+    },
+    {
+      "name": "Luis Suárez",
+      "clubs": [
+        "Ajax Amsterdam",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/card/1841260/luis-suarez",
+        "https://www.uefa.com/MultimediaFiles/Download/EuroExperience/uefaorg/Publications/01/53/55/89/1535589_DOWNLOAD.pdf"
+      ]
+    },
+    {
+      "name": "Andre Gomes",
+      "clubs": [
+        "Valencia CF",
+        "FC Barcelona"
+      ],
+      "sources": [
+        "https://fbref.com/en/friv/players-who-played-for-multiple-clubs-countries.fcgi?level=franch&t1=153995&t2=154774"
+      ]
+    },
+    {
+      "name": "Robbie Keane",
+      "clubs": [
+        "Tottenham Hotspur",
+        "Inter"
+      ],
+      "sources": [
+        "https://www.tottenhamhotspur.com/the-club/history/legends/robbie-keane"
+      ]
+    },
+    {
+      "name": "Andriy Shevchenko",
+      "clubs": [
+        "AC Milan",
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://www.acmilan.com/en/hall-of-fame/inductees/andriy-shevchenko",
+        "https://www.uefa.com/newsfiles/461350.pdf"
+      ]
+    },
+    {
+      "name": "Henrik Larsson",
+      "clubs": [
+        "FC Barcelona",
+        "Manchester United"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/barca-legends/players/1054365/larsson"
+      ]
+    },
+    {
+      "name": "Willian",
+      "clubs": [
+        "Chelsea FC",
+        "Arsenal FC"
+      ],
+      "sources": [
+        "https://www.uefa.com/uefachampionsleague/news/0241-0e983e58104c-837a077fccf3-1000--chelsea-and-barcelona-renew-rivalry/",
+        "https://www.uefa.com/uefachampionsleague/news/0252-0d044f6082ee-2d26fd1c024f-1000--roberto-carlos-lionel-messi-neymar-edinson-cavani-who-are-so/"
+      ]
+    },
+    {
+      "name": "Rafinha",
+      "clubs": [
+        "FC Barcelona",
+        "Paris Saint-Germain"
+      ],
+      "sources": [
+        "https://www.fcbarcelona.com/en/football/first-team/news/1856896/agreement-with-psg-for-the-transfer-of-rafinha",
+        "https://www.realsociedad.eus/en/news/details/agreement-for-the-loan-of-rafinha"
+      ]
+    },
+    {
+      "name": "Jorginho",
+      "clubs": [
+        "SSC Napoli",
+        "Chelsea FC"
+      ],
+      "sources": [
+        "https://www.fotmob.com/players/282775/jorginho",
+        "https://www.chelseafc.com/en/news/article/chelseas-top-appearance-makers-in-european-competitions"
+      ]
+    }
+  ]
+}
