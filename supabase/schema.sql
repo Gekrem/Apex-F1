@@ -48,15 +48,18 @@ alter table public.online_room_players enable row level security;
 alter table public.online_room_rounds enable row level security;
 alter table public.online_room_events enable row level security;
 
+create or replace function public.online_is_member(p_room uuid)
+returns boolean language sql stable security definer set search_path=public,auth
+as $ select exists(select 1 from public.online_room_players where room_id=p_room and user_id=auth.uid()) $;
 drop policy if exists "room members can read rooms" on public.online_rooms;
 create policy "room members can read rooms" on public.online_rooms for select to authenticated
-using (exists(select 1 from public.online_room_players p where p.room_id=id and p.user_id=auth.uid()));
+using (public.online_is_member(id));
 drop policy if exists "room members can read players" on public.online_room_players;
 create policy "room members can read players" on public.online_room_players for select to authenticated
-using (exists(select 1 from public.online_room_players me where me.room_id=online_room_players.room_id and me.user_id=auth.uid()));
+using (public.online_is_member(room_id));
 drop policy if exists "room members can read events" on public.online_room_events;
 create policy "room members can read events" on public.online_room_events for select to authenticated
-using (exists(select 1 from public.online_room_players p where p.room_id=online_room_events.room_id and p.user_id=auth.uid()));
+using (public.online_is_member(room_id));
 -- No direct client access to answer keys or writes. All mutations use the RPCs below.
 
 create or replace function public.online_create_room(p_name text,p_rounds jsonb)
@@ -112,7 +115,7 @@ begin
  select count(*) into v_count from public.online_room_players where room_id=p_room;
  if v_count<>2 then raise exception 'Oyunu başlatmak için iki oyuncu da katılmalı.'; end if;
  select clubs into v_clues from public.online_room_rounds where room_id=p_room and round_no=1;
- update public.online_rooms set status='playing',current_round=1,clue_count=2,current_clues=(select jsonb_agg(value) from jsonb_array_elements(v_clues) with ordinality where ordinality<=2),winner_id=null,round_result=null,updated_at=now() where id=p_room;
+ update public.online_rooms set status='playing',current_round=1,clue_count=2,current_clues=(select jsonb_agg(c.value) from jsonb_array_elements(v_clues) with ordinality as c(value,ordinality) where c.ordinality<=2),winner_id=null,round_result=null,updated_at=now() where id=p_room;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'game_started','{}'::jsonb);
  return jsonb_build_object('ok',true);
 end $$;
@@ -160,7 +163,7 @@ declare v_room public.online_rooms; v_clues jsonb; v_next int;
 begin
  select * into v_room from public.online_rooms where id=p_room for update;
  if not found or v_room.host_id<>auth.uid() then raise exception 'Sonraki turu yalnızca oda sahibi başlatabilir.'; end if;
- if v_room.winner_id is null then raise exception 'Önce tur tamamlanmalı.'; end if;
+ if v_room.winner_id is null and v_room.round_result is null then raise exception 'Önce tur tamamlanmalı.'; end if;
  v_next:=v_room.current_round+1;
  if v_next>10 then
   update public.online_rooms set status='finished',updated_at=now() where id=p_room;
@@ -172,6 +175,30 @@ begin
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'next_round',jsonb_build_object('round',v_next));
  return jsonb_build_object('finished',false,'round',v_next);
 end $$;
+
+create or replace function public.online_pass_round(p_room uuid)
+returns jsonb language plpgsql security definer set search_path=public,auth
+as $
+declare v_room public.online_rooms; v_round public.online_room_rounds;
+begin
+ select * into v_room from public.online_rooms where id=p_room for update;
+ if not found or v_room.status<>'playing' or v_room.winner_id is not null or v_room.round_result is not null then raise exception 'Bu tur zaten tamamlandı.'; end if;
+ if not public.online_is_member(p_room) then raise exception 'Bu odanın oyuncusu değilsin.'; end if;
+ select * into v_round from public.online_room_rounds where room_id=p_room and round_no=v_room.current_round;
+ update public.online_rooms set round_result='PAS GEÇİLDİ · '||v_round.answer_display,updated_at=now() where id=p_room;
+ insert into public.online_room_events(room_id,event_type,payload) values(p_room,'round_passed',jsonb_build_object('answer',v_round.answer_display));
+ return jsonb_build_object('ok',true,'answer',v_round.answer_display);
+end $;
+
+create or replace function public.online_ping_room(p_room uuid)
+returns jsonb language plpgsql security definer set search_path=public,auth
+as $
+begin
+ update public.online_room_players set connected=true,last_seen=now()
+ where room_id=p_room and user_id=auth.uid();
+ if not found then raise exception 'Bu odanın oyuncusu değilsin.'; end if;
+ return jsonb_build_object('ok',true);
+end $;
 
 create or replace function public.online_leave_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
@@ -189,6 +216,8 @@ grant execute on function public.online_submit_answer(uuid,text) to authenticate
 grant execute on function public.online_reveal_clue(uuid) to authenticated;
 grant execute on function public.online_next_round(uuid) to authenticated;
 grant execute on function public.online_leave_room(uuid) to authenticated;
+grant execute on function public.online_pass_round(uuid) to authenticated;
+grant execute on function public.online_ping_room(uuid) to authenticated;
 grant select on public.online_rooms,public.online_room_players,public.online_room_events to authenticated;
 
 do $$ begin
