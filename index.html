@@ -888,18 +888,18 @@ function careerShuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){c
 async function startCareerMode(){
  const start=$("careerFeedback");start.textContent="Oyuncu veritabanı yükleniyor…";start.className="career-feedback";
  try{await ensureSquadDatabase()}catch(e){start.textContent="Veritabanı yüklenemedi: "+e.message;start.className="career-feedback bad";return}
- const eligible=[...playerMeta.values()].filter(p=>Array.isArray(p.clubs)&&p.clubs.length>=3);
- careerRounds=careerShuffle(eligible).slice(0,10).map(p=>({name:p.name,clubs:careerShuffle([...new Set(p.clubs)]).slice(0,Math.min(6,Math.max(3,p.clubs.length)))}));
+ const eligible=[...playerMeta.values()].filter(p=>Array.isArray(p.clubs)&&new Set(p.clubs).size>=2);
+ careerRounds=careerShuffle(eligible).slice(0,10).map(p=>({name:p.name,clubs:careerShuffle([...new Set(p.clubs)])}));
  careerRoundIndex=0;careerScore=0;$("careerScore").textContent="0";$("careerAfter").classList.add("hidden");renderCareerRound();
 }
 function renderCareerRound(){
- careerCurrent=careerRounds[careerRoundIndex];careerRevealed=1;careerLocked=false;
+ careerCurrent=careerRounds[careerRoundIndex];careerRevealed=Math.min(2,careerCurrent.clubs.length);careerLocked=false;
  $("careerRound").textContent="TUR "+(careerRoundIndex+1)+" / "+careerRounds.length;
  $("careerProgress").style.width=((careerRoundIndex+1)/careerRounds.length*100)+"%";
  $("careerAnswer").value="";$("careerAnswer").disabled=false;$("careerSubmit").disabled=false;
  $("careerHint").disabled=false;$("careerPass").disabled=false;$("careerAfter").classList.add("hidden");
  $("careerFeedback").textContent="";$("careerFeedback").className="career-feedback";
- $("careerPoints").textContent="100 PUAN";$("careerClueCount").textContent="1 / "+careerCurrent.clubs.length+" TAKIM AÇILDI";
+ $("careerPoints").textContent="100 PUAN";$("careerClueCount").textContent=careerRevealed+" / "+careerCurrent.clubs.length+" TAKIM AÇILDI";
  $("careerPrompt").textContent="Bu takımlarda forma giymiş futbolcuyu bul.";
  renderCareerClubs();renderCareerSuggestions();
 }
@@ -920,7 +920,7 @@ function renderCareerSuggestions(){
 }
 function finishCareerRound(correct,showAnswer=false){
  if(careerLocked)return;careerLocked=true;
- const points=correct?Math.max(10,100-(careerRevealed-1)*15):0;
+ const points=correct?Math.max(10,100-(careerRevealed-2)*15):0;
  if(correct)careerScore+=points;
  $("careerScore").textContent=careerScore;
  $("careerAnswer").disabled=true;$("careerSubmit").disabled=true;$("careerHint").disabled=true;$("careerPass").disabled=true;$("careerSuggestions").classList.remove("open");
