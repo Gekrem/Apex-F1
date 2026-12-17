@@ -840,6 +840,30 @@
         "https://www.galatasaray.org/haber/galatasaray-haberleri/gheorghe-hagi-kimdir/1430",
         "https://www.uefa.com/multimediafiles/download/publications/uefa/uefamedia/75/74/66/757466_download.pdf#page=104"
       ]
+    },
+    {
+      "name": "Elvir Baljić",
+      "clubs": [
+        "Real Madrid",
+        "Galatasaray"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/elvir-baljic/",
+        "https://www.tff.org/Default.aspx?kisiID=26241&pageID=30",
+        "https://www.uefa.com/uefachampionsleague/news/0186-0e6a93a961aa-04b607eeb085-1000--galatasaray-land-madrid-s-baljic/"
+      ]
+    },
+    {
+      "name": "Flávio Conceição",
+      "clubs": [
+        "Real Madrid",
+        "Galatasaray"
+      ],
+      "sources": [
+        "https://www.realmadrid.com/en-US/the-club/history/football-legends/flavio-da-conceicao/",
+        "https://www.tff.org/Default.aspx?kisiID=30114&pageId=526",
+        "https://www.uefa.com/news-media/news/019e-0f8e9d5f1116-74c1cc7011fd-1000--flavio-has-taste-for-galatasaray/"
+      ]
     }
   ]
 }
