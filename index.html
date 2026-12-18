@@ -590,7 +590,7 @@ for(const p of data.players){
  playerIndex.get(key).push(new Set(p.clubs.map(norm)));if(!playerMeta.has(key))playerMeta.set(key,{name:p.name,clubs:p.clubs});
 }
 
-const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié","Ederson":"Ederson Santana de Moraes","George Hagi":"Gheorghe Hagi","Gica Hagi":"Gheorghe Hagi","Elvir Baljic":"Elvir Baljić","Flavio Conceicao":"Flávio Conceição","Flávio da Conceição":"Flávio Conceição"};
+const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié","Ederson":"Ederson Santana de Moraes","George Hagi":"Gheorghe Hagi","Gica Hagi":"Gheorghe Hagi","Elvir Baljic":"Elvir Baljić","Flavio Conceicao":"Flávio Conceição","Flávio da Conceição":"Flávio Conceição","Emerson":"Emerson Ferreira da Rosa"};
 for(const [alias,canonical] of Object.entries(answerAliases)){const records=playerIndex.get(norm(canonical));if(records){const existing=playerIndex.get(norm(alias))||[];playerIndex.set(norm(alias),[...existing,...records])}}
 allPlayers=[...new Set([...data.players.map(p=>p.name),...Object.keys(answerAliases)])];
 const entries=[];
