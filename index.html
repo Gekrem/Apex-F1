@@ -533,7 +533,7 @@ async function findVerifiedClubLogo(name){
  return src;
 }
 function loadClubLogo(el,name){
- const fallback=()=>{el.classList.remove("has-image");el.textContent=name.split(/\\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase()};
+ const fallback=()=>{el.classList.remove("has-image");el.textContent=name.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase()};
  fallback();
  findVerifiedClubLogo(name).then(src=>{
   if(!src||!el.isConnected)return;
@@ -571,7 +571,7 @@ function buildPlayerSearchIndex(names){
  const entries=[];
  for(const name of names){
   const full=norm(name);if(full)entries.push({key:full,name});
-  for(const part of name.split(/\\s+/)){const token=norm(part);if(token&&token!==full)entries.push({key:token,name})}
+  for(const part of name.split(/\s+/)){const token=norm(part);if(token&&token!==full)entries.push({key:token,name})}
  }
  entries.sort((a,b)=>a.key.localeCompare(b.key)||a.name.localeCompare(b.name));
  const unique=[];
