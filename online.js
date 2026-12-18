@@ -13,6 +13,33 @@ const clearSaved=()=>{try{localStorage.removeItem(storageKey)}catch{}};
 const msg=(id,text,bad=false)=>{const el=$(id);if(!el)return;el.textContent=text;el.className="career-feedback"+(bad?" bad":"")};
 const rpc=async(name,args)=>{const {data,error}=await client.rpc(name,args);if(error)throw error;return data};
 const norm=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");
+let onlineDatabasePromise=null;
+async function ensureSquadDatabase(){
+ if(typeof playerDb!=="undefined"&&playerDb&&playerMeta?.size)return;
+ if(onlineDatabasePromise)return onlineDatabasePromise;
+ onlineDatabasePromise=(async()=>{
+  const response=await fetch("./players-db.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Oyuncu veritabanı yüklenemedi ("+response.status+"). Sayfayı yenileyip tekrar dene.");
+  const data=await response.json();
+  if(!Number.isInteger(data.playerCount)||data.playerCount<10000||!Array.isArray(data.players)||data.players.length!==data.playerCount||!Array.isArray(data.clubs))throw new Error("Oyuncu veritabanı doğrulaması başarısız.");
+  playerIndex=new Map();playerMeta=new Map();clubNameSet=new Set(data.clubs.map(norm));
+  for(const p of data.players){
+   if(!p||typeof p.name!=="string"||!Array.isArray(p.clubs))continue;
+   const key=norm(p.name);if(!key)continue;
+   if(!playerIndex.has(key))playerIndex.set(key,[]);
+   playerIndex.get(key).push(new Set(p.clubs.map(norm)));
+   if(!playerMeta.has(key))playerMeta.set(key,{name:p.name,clubs:p.clubs});
+  }
+  const aliases={"George Hagi":"Gheorghe Hagi","Gica Hagi":"Gheorghe Hagi","Elvir Baljic":"Elvir Baljić","Flavio Conceicao":"Flávio Conceição","Frank Kessie":"Franck Kessié"};
+  for(const [alias,canonical] of Object.entries(aliases)){
+   const records=playerIndex.get(norm(canonical));
+   if(records)playerIndex.set(norm(alias),[...(playerIndex.get(norm(alias))||[]),...records]);
+  }
+  allPlayers=[...new Set(data.players.map(p=>p.name).filter(Boolean))];
+  playerDb=true;
+ })().catch(error=>{onlineDatabasePromise=null;throw error});
+ return onlineDatabasePromise;
+}
 function hideOnlineSuggestions(){const box=$("onlineSuggestions");if(box){box.classList.remove("open");box.innerHTML="";}}
 function renderOnlineSuggestions(){
  const input=$("onlineAnswer"),box=$("onlineSuggestions");if(!input||!box)return;
