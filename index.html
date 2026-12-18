@@ -649,6 +649,11 @@ function renderAnswerGallery(r,preferred){
 }
 // Keep this normalization aligned with scripts/validate_player_db.py and career-order.json.
 function norm(s){return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'')}
+function uniqueNamesByNorm(names){
+ const unique=new Map();
+ for(const name of names){const key=norm(name);if(key&&!unique.has(key))unique.set(key,name)}
+ return [...unique.values()];
+}
 let playerDb=false,playerIndex=new Map(),playerMeta=new Map(),clubNameSet=new Set(),activeRounds=[];
 let searchEntries=[],currentValidNames=[],currentValidSet=new Set();
 let allPlayers=[...new Set(rounds.flatMap(r=>r.answers))];
@@ -664,13 +669,13 @@ function nameMatchesQuery(name,q){
 }
 function buildPlayerSearchIndex(names){
  const entries=[];
- for(const name of names){
+ for(const name of uniqueNamesByNorm(names)){
   const full=norm(name);if(full)entries.push({key:full,name});
   for(const part of name.split(/\s+/)){const token=norm(part);if(token&&token!==full)entries.push({key:token,name})}
  }
- entries.sort((a,b)=>a.key.localeCompare(b.key)||a.name.localeCompare(b.name));
- const unique=[];
- for(const entry of entries){const last=unique[unique.length-1];if(!last||last.key!==entry.key||last.name!==entry.name)unique.push(entry)}
+ entries.sort((a,b)=>a.key.localeCompare(b.key)||norm(a.name).localeCompare(norm(b.name)));
+ const unique=[],seen=new Set();
+ for(const entry of entries){const identity=entry.key+"|"+norm(entry.name);if(!seen.has(identity)){seen.add(identity);unique.push(entry)}}
  return unique;
 }
 function findPlayerCandidates(q,maxEntries=120){
@@ -686,9 +691,9 @@ function findPlayerCandidates(q,maxEntries=120){
 function renderSuggestions(){
  const q=norm($('answer').value.trim()),box=$('suggestions');
  if(!q||locked){hideSuggestions();return}
- const validMatches=currentValidNames.filter(name=>nameMatchesQuery(name,q));
- const otherMatches=findPlayerCandidates(q,100).filter(name=>!currentValidSet.has(norm(name)));
- const ranked=[...validMatches,...otherMatches].slice(0,9);
+ const validMatches=uniqueNamesByNorm(currentValidNames.filter(name=>nameMatchesQuery(name,q)));
+ const otherMatches=uniqueNamesByNorm(findPlayerCandidates(q,100).filter(name=>!currentValidSet.has(norm(name))));
+ const ranked=uniqueNamesByNorm([...validMatches,...otherMatches]).slice(0,9);
  box.innerHTML='';
  if(!ranked.length){
   const empty=document.createElement('div');empty.className='suggestion-empty';empty.textContent='Bu harfle başlayan oyuncu bulunamadı.';box.appendChild(empty);
@@ -700,7 +705,10 @@ function renderSuggestions(){
   const small=document.createElement('small');small.textContent='OYUNCU';
   button.append(thumb,strong,small);
   button.addEventListener('mousedown',e=>e.preventDefault());
-  button.addEventListener('click',()=>{$('answer').value=name;hideSuggestions();$('answer').focus()});
+  button.addEventListener('click',()=>{
+   $('answer').value=name;hideSuggestions();
+   if(isAnswer)submit();else $('answer').focus();
+  });
   box.appendChild(button);
  });
  box.classList.add('open');
@@ -715,10 +723,10 @@ for(const p of data.players){
 
 const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié","Ederson":"Ederson Santana de Moraes","George Hagi":"Gheorghe Hagi","Gica Hagi":"Gheorghe Hagi","Elvir Baljic":"Elvir Baljić","Flavio Conceicao":"Flávio Conceição","Flávio da Conceição":"Flávio Conceição","Emerson":"Emerson Ferreira da Rosa"};
 for(const [alias,canonical] of Object.entries(answerAliases)){const records=playerIndex.get(norm(canonical));if(records){const existing=playerIndex.get(norm(alias))||[];playerIndex.set(norm(alias),[...existing,...records])}}
-allPlayers=[...new Set([...data.players.map(p=>p.name),...Object.keys(answerAliases)])];
+allPlayers=uniqueNamesByNorm([...data.players.map(p=>p.name),...Object.keys(answerAliases)]);
 searchEntries=buildPlayerSearchIndex(allPlayers);
 playerDb=true;$('startBtn').textContent='OYUNA BAŞLA →'}activeRounds=rounds.filter(r=>allPlayers.some(name=>playerHasBoth(name,r)));if(activeRounds.length<10)throw new Error('Doğrulanmış eşleşme sayısı 10 turun altında.');order=buildDiverseRoundOrder(activeRounds);usedCorrectPlayers=new Set();idx=0;score=0;$('score').textContent=score;$('start').classList.add('hidden');$('play').classList.remove('hidden');$('endModal').classList.remove('open');loadRound()}catch(error){$('startBtn').disabled=false;$('startBtn').textContent='TEKRAR DENE';alert(error.message)}}
-function loadRound(){if(idx>=10){finish();return}locked=false;hinted=false;seconds=25;const r=activeRounds[order[idx]];currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r)&&!usedCorrectPlayers.has(norm(name)));if(!currentValidNames.length){currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r))}currentValidSet=new Set(currentValidNames.map(norm));$('round').textContent=(idx+1)+' / 10';$('seconds').textContent=seconds;$('team1').textContent=r.a;$('team2').textContent=r.b;loadClubLogo($('crest1'),r.a);loadClubLogo($('crest2'),r.b);$('answerGallery').innerHTML='';$('answer').value='';hideSuggestions();$('answer').disabled=false;$('submit').disabled=false;$('feedback').textContent='';$('feedback').className='feedback';$('after').classList.remove('show');$('hint').disabled=false;$('timer').style.width='100%';$('answer').focus();clearInterval(clock);clock=setInterval(tick,1000)}
+function loadRound(){if(idx>=10){finish();return}locked=false;hinted=false;seconds=25;const r=activeRounds[order[idx]];currentValidNames=uniqueNamesByNorm(allPlayers.filter(name=>playerHasBoth(name,r)&&!usedCorrectPlayers.has(norm(name))));if(!currentValidNames.length){currentValidNames=uniqueNamesByNorm(allPlayers.filter(name=>playerHasBoth(name,r)))}currentValidSet=new Set(currentValidNames.map(norm));$('round').textContent=(idx+1)+' / 10';$('seconds').textContent=seconds;$('team1').textContent=r.a;$('team2').textContent=r.b;loadClubLogo($('crest1'),r.a);loadClubLogo($('crest2'),r.b);$('answerGallery').innerHTML='';$('answer').value='';hideSuggestions();$('answer').disabled=false;$('submit').disabled=false;$('feedback').textContent='';$('feedback').className='feedback';$('after').classList.remove('show');$('hint').disabled=false;$('timer').style.width='100%';$('answer').focus();clearInterval(clock);clock=setInterval(tick,1000)}
 function tick(){seconds--;$('seconds').textContent=seconds;$('timer').style.width=(seconds/25*100)+'%';if(seconds<=0){endRound(false,'Süre doldu!')}}
 function finish(){clearInterval(clock);$('play').classList.add('hidden');$('finalTitle').textContent=score>=70?'FUTBOL HAFIZAN GÜÇLÜ!':score>=40?'İYİ OYUN!':'BİR TUR DAHA?';$('finalText').textContent='10 tur sonunda '+score+' puan topladın. '+(score>=80?'Harika bir performans!': 'Rekorunu geliştirmek için tekrar dene.');$('endModal').classList.add('open')}
 function endRound(correct,msg){if(locked)return;locked=true;hideSuggestions();clearInterval(clock);const r=activeRounds[order[idx]];if(correct){const solved=currentValidNames.find(n=>norm(n)===norm($('answer').value.trim()));if(solved)usedCorrectPlayers.add(norm(solved))}renderAnswerGallery(r,correct?$('answer').value.trim():"");$('answer').disabled=true;$('submit').disabled=true;$('hint').disabled=true;$('feedback').textContent=msg;$('feedback').className='feedback '+(correct?'good':'bad');$('resultTitle').textContent=correct?'DOĞRU CEVAP!':'TUR TAMAMLANDI';$('resultText').textContent='Doğrulanmış cevaplardan bazıları: '+currentValidNames.slice(0,4).join(', ')+'.';$('after').classList.add('show')}
@@ -726,8 +734,8 @@ function submit(){
  if(locked)return;
  const raw=$('answer').value.trim(),val=norm(raw);
  if(!val){$('feedback').textContent='Önce futbolcunun soyadını yaz.';return}
- const matches=currentValidNames.filter(name=>norm(name)===val||name.split(/\s+/).some(part=>norm(part)===val));
- const partial=matches.length?matches:currentValidNames.filter(name=>name.split(/\s+/).some(part=>norm(part).startsWith(val)));
+ const matches=uniqueNamesByNorm(currentValidNames.filter(name=>norm(name)===val||name.split(/\s+/).some(part=>norm(part)===val)));
+ const partial=matches.length?matches:uniqueNamesByNorm(currentValidNames.filter(name=>name.split(/\s+/).some(part=>norm(part).startsWith(val))));
  if(matches.length===1||(!matches.length&&partial.length===1)){
   $('answer').value=matches[0]||partial[0];const earned=hinted?8:10;score+=earned;$('score').textContent=score;
   endRound(true,'✓ Doğru! '+(matches.length?'':'Soyadı eşleşti. ')+'+'+earned+' puan.');
