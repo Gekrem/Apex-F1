@@ -5,7 +5,7 @@
   if(!/^ca-pub-\d{16}$/.test(client)) return;
 
   // Publisher script is also the AdSense site-ownership verification snippet.
-  if(!document.querySelector('script[data-ftroom-adsense="true"]')){
+  if(!document.querySelector('script[data-ftroom-adsense="true"]') && !document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')){
     const script=document.createElement("script");
     script.async=true;
     script.crossOrigin="anonymous";
