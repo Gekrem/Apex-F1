@@ -13,29 +13,58 @@ const clearSaved=()=>{try{localStorage.removeItem(storageKey)}catch{}};
 const msg=(id,text,bad=false)=>{const el=$(id);if(!el)return;el.textContent=text;el.className="career-feedback"+(bad?" bad":"")};
 const rpc=async(name,args)=>{const {data,error}=await client.rpc(name,args);if(error)throw error;return data};
 const norm=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");
+function hideOnlineSuggestions(){const box=$("onlineSuggestions");if(box){box.classList.remove("open");box.innerHTML="";}}
+function renderOnlineSuggestions(){
+ const input=$("onlineAnswer"),box=$("onlineSuggestions");if(!input||!box)return;
+ const q=norm(input.value.trim());if(!q||!room||room.status!=="playing"||room.winner_id||room.round_result){hideOnlineSuggestions();return;}
+ const names=[...playerMeta.values()].filter(m=>m&&m.name).map(m=>m.name);
+ const valid=(roundPack?.[room.current_round-1]?.answers)||[];
+ const matches=name=>{const n=norm(name);return n.startsWith(q)||name.split(/\\s+/).some(part=>norm(part).startsWith(q));};
+ const validMatches=valid.filter(matches);
+ const other=names.filter(n=>matches(n)&&!valid.some(v=>norm(v)===norm(n))).slice(0,100);
+ const ranked=[...validMatches,...other].slice(0,9);box.innerHTML="";
+ if(!ranked.length){hideOnlineSuggestions();return;}
+ ranked.forEach(name=>{const btn=document.createElement("button");btn.type="button";btn.className="suggestion"+(valid.some(v=>norm(v)===norm(name))?"":" other");const strong=document.createElement("strong");strong.textContent=name;const tag=document.createElement("small");tag.textContent=valid.some(v=>norm(v)===norm(name))?"DOĞRU OLABİLİR":"OYUNCU";btn.append(strong,tag);btn.addEventListener("mousedown",e=>e.preventDefault());btn.addEventListener("click",()=>{input.value=name;hideOnlineSuggestions();input.focus();});box.appendChild(btn);});
+ box.classList.add("open");
+}
 function randomRounds(){
- const candidates=[...playerMeta.values()].filter(meta=>meta&&typeof meta.name==="string"&&Array.isArray(meta.clubs));
- const rounds=[],usedPairs=new Set();
- let attempts=0;
- while(rounds.length<10&&attempts++<5000){
-  const seed=candidates[Math.floor(Math.random()*candidates.length)];
-  const clubs=[...new Set(seed.clubs.filter(Boolean))];
+ const candidates=[...playerMeta.values()].filter(meta=>meta&&typeof meta.name==="string"&&Array.isArray(meta.clubs)&&meta.clubs.length>=2);
+ const familiarClubs=["Barcelona","Real Madrid","Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Tottenham","Paris Saint-Germain","Bayern","Juventus","Inter","AC Milan","Atletico","Borussia Dortmund","Ajax","Galatasaray","Fenerbahçe","Beşiktaş","Roma","Napoli","Porto","Benfica","Sevilla","Valencia","Monaco","Marseille","Lyon","Leicester","Everton","West Ham","Newcastle"];
+ const familiarPlayers=new Set(["lionelmessi","cristianoronaldo","neymar","gare thbale".replace(/ /g,""),"lukamodric","tonikroos","sergioramos","angeldimaria","zlatanibrahimovic","edinsoncavani","kylianmbappe","erlinghaaland","mohamedsalah","sadiomane","robertofirmino","kevindebruyne","raheemsterling","edenhazard","romelulukaku","paulpogba","antoinegriezmann","ngolokante","oliviergiroud","edindzeko","wesleysneijder","arjenrobben","franckribery","goranpandev","ardaturan","burakyilmaz","hakancalhanoglu","cenktosun","ricardoquaresma","didierdrogba","radamelfalcao","jamesrodriguez","mesutozil","alexissanchez","aubameyang","mariobalotelli","fernandotorres","davidvilla","waynerooney","robinvanpersie","carlostevez","yayatoure","cescfabregas","thiagosilva","jordialba","danialves","pepe","ivanrakitic","mariomandzukic","mariogotze","bastianschweinsteiger","xabialonso","gonzalohiguain","paulodybala","ilkaygundogan","harrykane","christianeriksen","christianpulisic","hakimziyech","riyadmahrez"]);
+ const clubScore=club=>familiarClubs.some(c=>norm(club).includes(norm(c)))?1:0;
+ const pairPool=[];
+ for(let i=0;i<candidates.length;i++){
+  const clubs=[...new Set(candidates[i].clubs.filter(Boolean))];
   if(clubs.length<2)continue;
-  const shuffled=clubs.sort(()=>Math.random()-.5);
-  const a=shuffled[0],b=shuffled.find(c=>norm(c)!==norm(a));
-  if(!b)continue;
-  const pairKey=[norm(a),norm(b)].sort().join("|");
-  if(usedPairs.has(pairKey))continue;
-  const answers=[];
-  for(const meta of candidates){
-   if(meta.clubs.some(c=>norm(c)===norm(a))&&meta.clubs.some(c=>norm(c)===norm(b)))answers.push(meta.name);
+  for(let x=0;x<Math.min(clubs.length,7);x++)for(let y=x+1;y<Math.min(clubs.length,7);y++){
+   const a=clubs[x],b=clubs[y],key=[norm(a),norm(b)].sort().join("|");
+   if(norm(a)===norm(b))continue;
+   const answers=[];
+   for(const meta of candidates){
+    if(meta.clubs.some(c=>norm(c)===norm(a))&&meta.clubs.some(c=>norm(c)===norm(b)))answers.push(meta.name);
+   }
+   const unique=[...new Map(answers.map(n=>[norm(n),n])).values()];
+   if(!unique.length)continue;
+   const familiarCount=unique.filter(n=>familiarPlayers.has(norm(n))).length;
+   const score=clubScore(a)+clubScore(b)+Math.min(unique.length,10)/10+familiarCount*3;
+   pairPool.push({key,clubs:[a,b],answers:unique,score,familiar:familiarCount>0&&(clubScore(a)+clubScore(b)>0)});
   }
-  const unique=[...new Map(answers.map(name=>[norm(name),name])).values()];
-  if(!unique.length)continue;
-  usedPairs.add(pairKey);
-  rounds.push({answer:unique[0],answers:unique,clubs:[a,b]});
  }
- if(rounds.length!==10)throw new Error("İki takım için 10 geçerli soru oluşturulamadı. Veritabanını yeniden yükleyip tekrar dene.");
+ const byKey=new Map(pairPool.map(p=>[p.key,p]));
+ const pool=[...byKey.values()];
+ const rounds=[],used=new Set();
+ while(rounds.length<10&&pool.length){
+  const easy=pool.filter(p=>!used.has(p.key)&&p.familiar&&p.answers.length>=2);
+  const any=pool.filter(p=>!used.has(p.key));
+  const source=easy.length&&Math.random()<0.72?easy:any;
+  const maxScore=Math.max(...source.map(p=>p.score),1);
+  let ticket=Math.random()*source.reduce((sum,p)=>sum+Math.max(.2,p.score),0),picked=source[0];
+  for(const p of source){ticket-=Math.max(.2,p.score);if(ticket<=0){picked=p;break}}
+  used.add(picked.key);
+  const answers=[...picked.answers].sort((x,y)=>(familiarPlayers.has(norm(y))?1:0)-(familiarPlayers.has(norm(x))?1:0));
+  rounds.push({answer:answers[0],answers,clubs:picked.clubs});
+ }
+ if(rounds.length!==10)throw new Error("10 geçerli iki takım sorusu oluşturulamadı.");
  return rounds;
 }
 async function ensureClient(){
@@ -108,6 +137,7 @@ function subscribe(){
  heartbeat=setInterval(()=>{if(roomId)rpc("online_ping_room",{p_room:roomId}).catch(()=>{})},20000);
 }
 async function attachRoom(id,code,host=false){
+ await ensureSquadDatabase();
  roomId=id;isHost=host;subscribe();await refresh();$("onlineRoomCode").textContent=code||room.code;
 }
 async function createRoom(){
@@ -119,6 +149,7 @@ async function createRoom(){
  await attachRoom(result.room_id,result.code,true);
 }
 async function joinRoom(){
+ await ensureSquadDatabase();
  const name=$("onlineName").value.trim(),code=$("onlineCode").value.trim().toUpperCase();
  if(!name||!code)throw new Error("Oyuncu adını ve oda kodunu gir.");
  $("onlineJoin").disabled=true;await ensureClient();
@@ -127,13 +158,14 @@ async function joinRoom(){
 }
 async function startGame(){await rpc("online_start_room",{p_room:roomId});await refresh()}
 async function submitAnswer(){
+ hideOnlineSuggestions();
  const answer=$("onlineAnswer").value.trim();if(!answer)return;
  $("onlineSubmit").disabled=true;
  try{const result=await rpc("online_submit_answer",{p_room:roomId,p_answer:answer});if(result.correct)msg("onlineFeedback","Doğru! +"+result.points+" puan · "+result.answer);else msg("onlineFeedback",result.finished?"Bu turun kazananı belli oldu.":"Yanlış cevap, tekrar dene.");await refresh()}
  catch(e){msg("onlineFeedback",e.message,true)}
  finally{if(!room?.winner_id)$("onlineSubmit").disabled=false}
 }
-async function nextRound(){await rpc("online_next_round",{p_room:roomId});await refresh();$("onlineAnswer").value=""}
+async function nextRound(){await rpc("online_next_round",{p_room:roomId});await refresh();$("onlineAnswer").value="";hideOnlineSuggestions()}
 async function revealClue(){try{await rpc("online_reveal_clue",{p_room:roomId});await refresh()}catch(e){msg("onlineFeedback",e.message,true)}}
 async function passRound(){try{await rpc("online_pass_round",{p_room:roomId});await refresh()}catch(e){msg("onlineFeedback",e.message,true)}}
 async function leaveRoom(){
@@ -145,7 +177,10 @@ $("onlineCreate").addEventListener("click",()=>createRoom().catch(e=>msg("online
 $("onlineJoin").addEventListener("click",()=>joinRoom().catch(e=>msg("onlineSetupFeedback",e.message,true)).finally(()=>{$("onlineJoin").disabled=false}));
 $("onlineStart").addEventListener("click",()=>startGame().catch(e=>msg("onlineStatus",e.message,true)));
 $("onlineSubmit").addEventListener("click",submitAnswer);
-$("onlineAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")submitAnswer()});
+$("onlineAnswer").addEventListener("input",renderOnlineSuggestions);
+$("onlineAnswer").addEventListener("focus",renderOnlineSuggestions);
+$("onlineAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){hideOnlineSuggestions();submitAnswer()}});
+document.addEventListener("click",e=>{if(!e.target.closest(".online-answer-wrap"))hideOnlineSuggestions()});
 
 $("onlinePass").addEventListener("click",passRound);
 $("onlineNext").addEventListener("click",()=>nextRound().catch(e=>msg("onlineFeedback",e.message,true)));
