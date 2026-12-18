@@ -26,7 +26,8 @@ def field(row, *names):
             return row[name].strip()
     return ""
 
-def main():\n    print("Starting FTROOM source-data ingestion")
+def main():
+    print("Starting FTROOM source-data ingestion")
     db = json.loads(DB.read_text(encoding="utf-8"))
     club_names = set(db.get("clubs", []))
     club_map = {}
