@@ -111,6 +111,12 @@ for player_name, required_clubs in {
     "Álvaro Morata": ["Galatasaray", "Real Madrid"],
     "José Rodríguez": ["Galatasaray", "Real Madrid"],
     "Hamit Altintop": ["Galatasaray", "Real Madrid"],
+    # Regression coverage for the previously reported Galatasaray–Inter lookup.
+    "Goran Pandev": ["Galatasaray", "Inter Milan"],
+    "Wesley Sneijder": ["Galatasaray", "Inter Milan"],
+    "Felipe Melo": ["Galatasaray", "Inter Milan"],
+    "Hakan Şükür": ["Galatasaray", "Inter Milan"],
+    "Emre Belözoğlu": ["Galatasaray", "Inter Milan"],
 }.items():
     records = by_name.get(norm(player_name), [])
     if not any(all(norm(club) in record for club in required_clubs) for record in records):
