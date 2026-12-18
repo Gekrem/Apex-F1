@@ -15,7 +15,7 @@ OUT_PATH = ROOT / "career-order.json"
 BASE = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
 
 def read_gzip_csv(filename):
-    request = urllib.request.Request(BASE + filename, headers={"User-Agent": "FutbolKariyerYolu/1.0"})
+    request = urllib.request.Request(BASE + filename, headers={"User-Agent": "Mozilla/5.0 (compatible; FTROOM-Career-Index/1.0; +https://github.com/Gekrem/Apex-F1)", "Accept": "application/gzip, application/octet-stream, */*", "Referer": "https://github.com/dcaribou/transfermarkt-datasets/"})
     with urllib.request.urlopen(request, timeout=180) as response:
         raw = response.read()
     with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
