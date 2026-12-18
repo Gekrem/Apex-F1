@@ -188,7 +188,7 @@ begin
  update public.online_rooms set round_result='PAS GEÇİLDİ · '||v_round.answer_display,updated_at=now() where id=p_room;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'round_passed',jsonb_build_object('answer',v_round.answer_display));
  return jsonb_build_object('ok',true,'answer',v_round.answer_display);
-end $;
+end $fn$;
 
 create or replace function public.online_ping_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
@@ -198,7 +198,7 @@ begin
  where room_id=p_room and user_id=auth.uid();
  if not found then raise exception 'Bu odanın oyuncusu değilsin.'; end if;
  return jsonb_build_object('ok',true);
-end $;
+end $fn$;
 
 create or replace function public.online_leave_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
@@ -213,7 +213,7 @@ begin
  end if;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'player_left',jsonb_build_object('user_id',auth.uid()));
  return jsonb_build_object('ok',true);
-end $;
+end $fn$;
 
 revoke all on function public.online_create_room(text,jsonb) from public, anon;
 revoke all on function public.online_join_room(text,text) from public, anon;
@@ -237,15 +237,15 @@ grant execute on function public.online_pass_round(uuid) to authenticated;
 grant execute on function public.online_ping_room(uuid) to authenticated;
 grant select on public.online_rooms,public.online_room_players,public.online_room_events to authenticated;
 
-do $$ begin
+do $do$ begin
  alter publication supabase_realtime add table public.online_rooms;
 exception when duplicate_object then null;
-end $;
-do $ begin
+end $do$;
+do $do$ begin
  alter publication supabase_realtime add table public.online_room_players;
 exception when duplicate_object then null;
-end $;
-do $ begin
+end $do$;
+do $do$ begin
  alter publication supabase_realtime add table public.online_room_events;
 exception when duplicate_object then null;
-end $;
+end $do$;
