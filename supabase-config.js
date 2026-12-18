@@ -1,6 +1,6 @@
-// Supabase Dashboard > Project Settings > API
-// Only the public anon/publishable key belongs here. NEVER put a service_role key in this file.
+// Supabase public browser configuration.
+// Never put a secret/service_role key in this file.
 window.APEX_SUPABASE_CONFIG = {
-  url: "",
-  anonKey: ""
+  url: "https://kzgcboqqfdppxhdriadh.supabase.co",
+  anonKey: "sb_publishable_3oiKmOILM1Gs9rIOeP8yBg_Ufnsvhch"
 };
