@@ -19,7 +19,7 @@ function renderOnlineSuggestions(){
  const q=norm(input.value.trim());if(!q||!room||room.status!=="playing"||room.winner_id||room.round_result){hideOnlineSuggestions();return;}
  const names=[...playerMeta.values()].filter(m=>m&&m.name).map(m=>m.name);
  const valid=(roundPack?.[room.current_round-1]?.answers)||[];
- const matches=name=>{const n=norm(name);return n.startsWith(q)||name.split(/\\s+/).some(part=>norm(part).startsWith(q));};
+ const matches=name=>{const n=norm(name);return n.startsWith(q)||name.split(/\s+/).some(part=>norm(part).startsWith(q));};
  const validMatches=valid.filter(matches);
  const other=names.filter(n=>matches(n)&&!valid.some(v=>norm(v)===norm(n))).slice(0,100);
  const ranked=[...validMatches,...other].slice(0,9);box.innerHTML="";
@@ -101,7 +101,7 @@ function renderGame(){
   if(i){const versus=document.createElement("div");versus.className="versus";versus.textContent="VS";clubs.appendChild(versus)}
   const card=document.createElement("div");card.className="club";
   const label=document.createElement("small");label.textContent=i===0?"TAKIM 01":"TAKIM 02";
-  const crest=document.createElement("div");crest.className="crest";crest.textContent=club.split(/\\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
+  const crest=document.createElement("div");crest.className="crest";crest.textContent=club.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
   const name=document.createElement("div");name.className="club-name";name.textContent=club;
   card.append(label,crest,name);clubs.appendChild(card);
  });
@@ -189,7 +189,8 @@ document.addEventListener("click",e=>{if(!e.target.closest(".online-answer-wrap"
 $("onlinePass").addEventListener("click",passRound);
 $("onlineNext").addEventListener("click",()=>nextRound().catch(e=>msg("onlineFeedback",e.message,true)));
 $("onlineCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.code);$("onlineCopy").textContent="KOPYALANDI";setTimeout(()=>$("onlineCopy").textContent="KODU KOPYALA",1600)}catch{msg("onlineStatus","Oda kodu: "+room.code)}});
-$("onlineLeave").addEventListener("click",leaveRoom);\n$("onlineLeaveGame").addEventListener("click",leaveRoom);
+$("onlineLeave").addEventListener("click",leaveRoom);
+$("onlineLeaveGame").addEventListener("click",leaveRoom);
 $("onlineCode").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"")});
 if(!configured){configNote.classList.remove("hidden")}else{
  configNote.classList.add("hidden");
