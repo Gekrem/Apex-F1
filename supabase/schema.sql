@@ -71,7 +71,7 @@ begin
  if char_length(trim(coalesce(p_name,''))) not between 1 and 20 then raise exception 'Oyuncu adı 1-20 karakter olmalı.'; end if;
  if jsonb_typeof(p_rounds)<>'array' or jsonb_array_length(p_rounds)<>10 then raise exception 'Oyun tam 10 tur olmalı.'; end if;
  loop
-  v_code:=upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
+  v_code:=upper(substr(md5(random()::text||clock_timestamp()::text||v_uid::text),1,6));
   exit when not exists(select 1 from public.online_rooms where code=v_code and status<>'finished');
  end loop;
  insert into public.online_rooms(code,host_id) values(v_code,v_uid) returning * into v_room;
