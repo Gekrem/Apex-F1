@@ -104,7 +104,7 @@ normalized_clubs = {norm(c) for c in clubs}
 
 # Regression checks for historic careers that were missing from the source export.
 for player_name, required_clubs in {
-    "Wesley Sneijder": ["Galatasaray", "Real Madrid"],
+    "Wesley Sneijder": ["Galatasaray", "Real Madrid", "Inter Milan"],
     "Gheorghe Hagi": ["Galatasaray", "Real Madrid"],
     "Elvir Baljić": ["Galatasaray", "Real Madrid"],
     "Flávio Conceição": ["Galatasaray", "Real Madrid"],
@@ -113,7 +113,6 @@ for player_name, required_clubs in {
     "Hamit Altintop": ["Galatasaray", "Real Madrid"],
     # Regression coverage for the previously reported Galatasaray–Inter lookup.
     "Goran Pandev": ["Galatasaray", "Inter Milan"],
-    "Wesley Sneijder": ["Galatasaray", "Inter Milan"],
     "Felipe Melo": ["Galatasaray", "Inter Milan"],
     "Hakan Şükür": ["Galatasaray", "Inter Milan"],
     "Emre Belözoğlu": ["Galatasaray", "Inter Milan"],
