@@ -90,29 +90,34 @@ function renderGame(){
  const active=room?.status==="playing"||room?.status==="finished";
  $("onlineGame").classList.toggle("hidden",!active);
  $("onlineStart").classList.toggle("hidden",active);
+ $("onlineRoom").classList.toggle("online-playing",active);
  if(!active)return;
- $("onlineRound").textContent=room.status==="finished"?"OYUN TAMAMLANDI":"TUR "+room.current_round+" / 10";
- $("onlineClues").innerHTML="";
- (room.current_clues||[]).forEach(club=>{const el=document.createElement("div");el.className="career-club";el.textContent=club;$("onlineClues").appendChild(el)});
- const scores=$("onlineScores");scores.innerHTML="";
- players.forEach(p=>{const el=document.createElement("div");el.className="online-score";const name=document.createElement("span");name.textContent=p.display_name;const score=document.createElement("b");score.textContent=p.score;el.append(name,score);scores.appendChild(el)});
- const winner=room.winner_id, resolved=Boolean(winner||room.round_result);
+ $("onlineRound").textContent=room.status==="finished"?"10 / 10":room.current_round+" / 10";
+ const scoreBox=$("onlineScores");scoreBox.innerHTML="";
+ players.forEach((p,i)=>{if(i){const sep=document.createElement("span");sep.textContent="—";scoreBox.appendChild(sep)}const name=document.createElement("span");name.textContent=p.display_name;const score=document.createElement("b");score.textContent=p.score;scoreBox.append(name,score)});
+ $("onlineProgress").style.width=(Math.min(10,Math.max(0,room.current_round))/10*100)+"%";
+ const clubs=$("onlineClues");clubs.innerHTML="";
+ (room.current_clues||[]).slice(0,2).forEach((club,i)=>{
+  if(i){const versus=document.createElement("div");versus.className="versus";versus.textContent="VS";clubs.appendChild(versus)}
+  const card=document.createElement("div");card.className="club";
+  const label=document.createElement("small");label.textContent=i===0?"TAKIM 01":"TAKIM 02";
+  const crest=document.createElement("div");crest.className="crest";crest.textContent=club.split(/\\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
+  const name=document.createElement("div");name.className="club-name";name.textContent=club;
+  card.append(label,crest,name);clubs.appendChild(card);
+ });
+ const winner=room?.winner_id,resolved=Boolean(winner||room?.round_result);
  $("onlineAnswer").disabled=resolved||room.status==="finished";
  $("onlineSubmit").disabled=resolved||room.status==="finished";
-
  $("onlinePass").disabled=resolved||room.status==="finished";
  $("onlineNext").classList.toggle("hidden",!(resolved&&isHost));
  $("onlineNext").textContent=room.current_round===10?"SONUÇLARI GÖR":"SONRAKİ TUR →";
  if(room.status==="finished"){
-  const ranked=[...players].sort((a,b)=>b.score-a.score);
-  const tied=ranked.length===2&&ranked[0].score===ranked[1].score;
+  const ranked=[...players].sort((a,b)=>b.score-a.score),tied=ranked.length===2&&ranked[0].score===ranked[1].score;
   msg("onlineFeedback",tied?"Oyun berabere bitti! Toplam puan: "+ranked[0].score:(ranked[0]?.display_name||"Kazanan")+" oyunu kazandı · "+(ranked[0]?.score||0)+" puan.");
  }else if(winner){
-  const winnerPlayer=players.find(p=>p.user_id===winner);
-  msg("onlineFeedback",(winnerPlayer?.display_name||"Bir oyuncu")+" turu kazandı. Cevap: "+(room.round_result||"")+" · Sonraki turu oda sahibi başlatabilir.");
- }else if(room.round_result){
-  msg("onlineFeedback",room.round_result+" · Sonraki turu oda sahibi başlatabilir.");
- }else msg("onlineFeedback","İlk doğru cevabı veren turu kazanır.");
+  const p=players.find(x=>x.user_id===winner);msg("onlineFeedback",(p?.display_name||"Bir oyuncu")+" turu kazandı. Cevap: "+(room.round_result||"")+" · Sonraki turu oda sahibi başlatabilir.");
+ }else if(room.round_result)msg("onlineFeedback",room.round_result+" · Sonraki turu oda sahibi başlatabilir.");
+ else msg("onlineFeedback","İlk doğru cevabı veren turu kazanır.");
 }
 async function refresh(){
  if(!roomId)return;
@@ -184,7 +189,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".online-answer-wrap"
 $("onlinePass").addEventListener("click",passRound);
 $("onlineNext").addEventListener("click",()=>nextRound().catch(e=>msg("onlineFeedback",e.message,true)));
 $("onlineCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.code);$("onlineCopy").textContent="KOPYALANDI";setTimeout(()=>$("onlineCopy").textContent="KODU KOPYALA",1600)}catch{msg("onlineStatus","Oda kodu: "+room.code)}});
-$("onlineLeave").addEventListener("click",leaveRoom);
+$("onlineLeave").addEventListener("click",leaveRoom);\n$("onlineLeaveGame").addEventListener("click",leaveRoom);
 $("onlineCode").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"")});
 if(!configured){configNote.classList.remove("hidden")}else{
  configNote.classList.add("hidden");
