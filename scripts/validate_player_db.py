@@ -149,6 +149,21 @@ for match in round_pattern.finditer(html):
     rounds.append((match.group(1), match.group(2), answers))
 if not rounds:
     errors.append("no quiz rounds found")
+round_teams = {team for team_a, team_b, _ in rounds for team in (team_a, team_b)}
+if len(round_teams) != 100:
+    errors.append(f"expected 100 distinct quiz teams, found {len(round_teams)}")
+if len(rounds) != 150:
+    errors.append(f"expected 150 quiz pairings, found {len(rounds)}")
+for team in round_teams:
+    if team not in team_aliases and norm(team) not in normalized_clubs:
+        errors.append(f"{team}: missing database team alias")
+wiki_start = html.find("const teamWikiTitles=")
+wiki_end = html.find("};", wiki_start)
+wiki_section = html[wiki_start:wiki_end]
+wiki_titles = set(re.findall(r'"([^"]+)":', wiki_section))
+for team in round_teams:
+    if team not in wiki_titles:
+        errors.append(f"{team}: missing club logo lookup title")
 
 unmatched = []
 for team_a, team_b, answers in rounds:
