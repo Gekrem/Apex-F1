@@ -61,42 +61,43 @@ function renderOnlineSuggestions(){
  box.classList.add("open");
 }
 function randomRounds(){
- const candidates=[...playerMeta.values()].filter(m=>m&&typeof m.name==="string"&&Array.isArray(m.clubs)&&m.clubs.length>=2);
- const familiarClubs=["Barcelona","Real Madrid","Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Tottenham","Paris Saint-Germain","Bayern","Juventus","Inter","AC Milan","Atletico","Borussia Dortmund","Ajax","Galatasaray","Fenerbahçe","Beşiktaş","Roma","Napoli","Porto","Benfica","Sevilla","Valencia","Monaco","Marseille","Lyon","Leicester","Everton","West Ham","Newcastle"];
- const familiarPlayers=new Set(["lionelmessi","cristianoronaldo","neymar","gare thbale".replace(/ /g,""),"lukamodric","tonikroos","sergioramos","angeldimaria","zlatanibrahimovic","edinsoncavani","kylianmbappe","erlinghaaland","mohamedsalah","sadiomane","robertofirmino","kevindebruyne","raheemsterling","edenhazard","romelulukaku","paulpogba","antoinegriezmann","ngolokante","oliviergiroud","edindzeko","wesleysneijder","arjenrobben","franckribery","goranpandev","ardaturan","burakyilmaz","hakancalhanoglu","cenktosun","ricardoquaresma","didierdrogba","radamelfalcao","jamesrodriguez","mesutozil","alexissanchez","aubameyang","mariobalotelli","fernandotorres","davidvilla","waynerooney","robinvanpersie","carlostevez","yayatoure","cescfabregas","thiagosilva","jordialba","danialves","pepe","ivanrakitic","mariomandzukic","mariogotze","bastianschweinsteiger","xabialonso","gonzalohiguain","paulodybala","ilkaygundogan","harrykane","christianeriksen","christianpulisic","hakimziyech","riyadmahrez"]);
+ const candidates=[...playerMeta.values()].filter(m=>m&&typeof m.name==="string"&&Array.isArray(m.clubs));
+ const familiarClubs=["Barcelona","Real Madrid","Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Tottenham","Paris Saint-Germain","Bayern","Juventus","Inter","AC Milan","Atletico","Borussia Dortmund","Ajax","Galatasaray","Fenerbahce","Besiktas","Roma","Napoli","Porto","Benfica","Sevilla","Valencia","Monaco","Marseille","Lyon","Leicester","Everton","West Ham","Newcastle"];
+ const familiarPlayers=new Set(["lionelmessi","cristianoronaldo","neymar","gare thbale".replace(/ /g,""),"lukamodric","tonikroos","sergioramos","angeldimaria","zlatanibrahimovic","edinsoncavani","kylianmbappe","erlinghaaland","mohamedsalah","sadiomane","robertofirmino","kevindebruyne","raheemsterling","edenhazard","romelulukaku","paulpogba","antoinegriezmann","ngolokante","oliviergiroud","edindzeko","wesleysneijder","arjenrobben","franckribery","goranpandev","ardaturan","burakyilmaz","hakancalhanoglu","cenktosun","ricardoquaresma","didierdrogba","radamelfalcao","jamesrodriguez","mesutozil","alexissanchez","aubameyang","mariobalotelli","fernandotorres","davidvilla","waynerooney","robinvanpersie","carlostevez","yayatoure","cescfabregas","thiagosilva","jordialba","danialves","pepe","ivanrakitic","mariomandzukic","mariogotze","bastianschweinsteiger","xabialonso","gonzalohiguain","paulodybala","ilkaygundogan","harrykane","christianeriksen","christianpulisic","hakimziyech","riyadmahrez","robertlewandowski","thiagomotta","maxwell","marcelo","karimbenzema","andresiniesta","xavihernandez","sergiobusquets","ronaldinho","henriklarsson","davidbeckham","ruudvannistelrooy","patriceevra","carloscasemiro","brunof ernandes".replace(/ /g,""),"robinvanpersie","wayne rooney".replace(/ /g,""),"didier drogba".replace(/ /g,"")]);
  const clubPlayers=new Map();
- for(const meta of candidates)for(const club of new Set(meta.clubs.filter(Boolean))){const key=norm(club);if(!clubPlayers.has(key))clubPlayers.set(key,{name:club,players:[]});clubPlayers.get(key).players.push(meta);}
- const clubs=[...clubPlayers.values()].filter(c=>c.players.length>=2);
- const popular=club=>familiarClubs.some(c=>norm(club).includes(norm(c)));
- const pairPool=new Map();
- for(let attempt=0;attempt<700&&pairPool.size<350;attempt++){
-  const seed=candidates[Math.floor(Math.random()*candidates.length)];
-  const own=[...new Set(seed.clubs.filter(Boolean))];if(own.length<2)continue;
-  const a=own[Math.floor(Math.random()*own.length)];
-  const b=own.filter(c=>norm(c)!==norm(a))[Math.floor(Math.random()*Math.max(1,own.length-1))];
-  if(!b)continue;
-  const ka=norm(a),kb=norm(b),key=[ka,kb].sort().join("|");if(pairPool.has(key))continue;
-  const ca=clubPlayers.get(ka),cb=clubPlayers.get(kb);if(!ca||!cb)continue;
-  const smaller=ca.players.length<cb.players.length?ca.players:cb.players;
-  const other=new Set((smaller===ca.players?cb.players:ca.players).map(m=>norm(m.name)));
+ for(const meta of candidates){
+  for(const club of new Set(meta.clubs.filter(Boolean))){
+   const key=norm(club);if(!clubPlayers.has(key))clubPlayers.set(key,{name:club,players:[]});
+   clubPlayers.get(key).players.push(meta);
+  }
+ }
+ const clubs=[...clubPlayers.values()].filter(c=>familiarClubs.some(name=>norm(c.name).includes(norm(name))));
+ const pairs=[];
+ for(let i=0;i<clubs.length;i++)for(let j=i+1;j<clubs.length;j++){
+  const left=clubs[i],right=clubs[j],smaller=left.players.length<=right.players.length?left.players:right.players;
+  const other=new Set((smaller===left.players?right.players:left.players).map(m=>norm(m.name)));
   const answers=[...new Map(smaller.filter(m=>other.has(norm(m.name))).map(m=>[norm(m.name),m.name])).values()];
-  if(!answers.length)continue;
-  const familiarCount=answers.filter(n=>familiarPlayers.has(norm(n))).length;
-  const isEasy=(popular(a)||popular(b))&&answers.length>=2&&(familiarCount>0||answers.length>=5);
-  const score=(popular(a)?1:0)+(popular(b)?1:0)+Math.min(answers.length,10)/10+familiarCount*3;
-  pairPool.set(key,{key,clubs:[a,b],answers,score,isEasy});
+  if(answers.length<5)continue;
+  const known=answers.filter(n=>familiarPlayers.has(norm(n)));
+  if(!known.length&&answers.length<12)continue;
+  const key=[norm(left.name),norm(right.name)].sort().join("|");
+  pairs.push({key,clubs:[left.name,right.name],answers,known,score:answers.length+known.length*8});
  }
- const pool=[...pairPool.values()],rounds=[],used=new Set();
- while(rounds.length<10&&pool.some(p=>!used.has(p.key))){
-  const easy=pool.filter(p=>!used.has(p.key)&&p.isEasy),any=pool.filter(p=>!used.has(p.key));
-  const source=easy.length&&Math.random()<.72?easy:any;
-  const total=source.reduce((sum,p)=>sum+Math.max(.2,p.score),0);let ticket=Math.random()*total,picked=source[0];
-  for(const p of source){ticket-=Math.max(.2,p.score);if(ticket<=0){picked=p;break}}
-  used.add(picked.key);
-  const answers=[...picked.answers].sort((x,y)=>(familiarPlayers.has(norm(y))?1:0)-(familiarPlayers.has(norm(x))?1:0));
-  rounds.push({answer:answers[0],answers,clubs:picked.clubs});
+ if(!pairs.length)throw new Error("Kolay takım eşleşmeleri oluşturulamadı. Oyuncu veritabanını kontrol et.");
+ pairs.sort((a,b)=>b.score-a.score);
+ const easyPool=pairs.filter(p=>p.known.length>0);
+ const fallback=pairs.filter(p=>p.answers.length>=8);
+ const rounds=[],used=new Set();
+ for(let i=0;i<10;i++){
+  const source=(i<8&&easyPool.length?easyPool:fallback.length?fallback:pairs).filter(p=>!used.has(p.key));
+  if(!source.length)break;
+  const window=source.slice(0,Math.min(source.length,Math.max(20,Math.ceil(source.length*.45))));
+  const chosen=window[Math.floor(Math.random()*window.length)];
+  used.add(chosen.key);
+  const answers=[...chosen.known,...chosen.answers.filter(n=>!chosen.known.some(k=>norm(k)===norm(n)))];
+  rounds.push({answer:answers[0],answers,clubs:chosen.clubs});
  }
- if(rounds.length!==10)throw new Error("10 geçerli iki takım sorusu oluşturulamadı.");
+ if(rounds.length!==10)throw new Error("10 farklı kolay takım eşleşmesi oluşturulamadı.");
  return rounds;
 }
 async function ensureClient(){
