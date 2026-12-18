@@ -3,7 +3,7 @@ create extension if not exists unaccent;
 
 create or replace function public.online_norm(v text)
 returns text language sql immutable parallel safe
-as $$ select regexp_replace(translate(lower(unaccent(coalesce(v,''))), 'ı', 'i'), '[^a-z0-9]', '', 'g') $$;
+as $fn$ select regexp_replace(translate(lower(unaccent(coalesce(v,''))), 'ı', 'i'), '[^a-z0-9]', '', 'g') $fn$;
 
 create table if not exists public.online_rooms (
  id uuid primary key default gen_random_uuid(),
@@ -50,7 +50,7 @@ alter table public.online_room_events enable row level security;
 
 create or replace function public.online_is_member(p_room uuid)
 returns boolean language sql stable security definer set search_path=public,auth
-as $ select exists(select 1 from public.online_room_players where room_id=p_room and user_id=auth.uid()) $;
+as $fn$ select exists(select 1 from public.online_room_players where room_id=p_room and user_id=auth.uid()) $fn$;
 drop policy if exists "room members can read rooms" on public.online_rooms;
 create policy "room members can read rooms" on public.online_rooms for select to authenticated
 using (public.online_is_member(id));
@@ -64,7 +64,7 @@ using (public.online_is_member(room_id));
 
 create or replace function public.online_create_room(p_name text,p_rounds jsonb)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_uid uuid:=auth.uid(); v_room public.online_rooms; v_code text;
 begin
  if v_uid is null then raise exception 'Giriş oturumu bulunamadı.'; end if;
@@ -84,11 +84,11 @@ begin
  end if;
  insert into public.online_room_events(room_id,event_type,payload) values(v_room.id,'room_created',jsonb_build_object('name',trim(p_name)));
  return jsonb_build_object('room_id',v_room.id,'code',v_code);
-end $$;
+end $fn$;
 
 create or replace function public.online_join_room(p_code text,p_name text)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_uid uuid:=auth.uid(); v_room public.online_rooms; v_count int;
 begin
  if v_uid is null then raise exception 'Giriş oturumu bulunamadı.'; end if;
@@ -103,11 +103,11 @@ begin
  on conflict(room_id,user_id) do update set connected=true,last_seen=now();
  insert into public.online_room_events(room_id,event_type,payload) values(v_room.id,'player_joined',jsonb_build_object('name',trim(p_name)));
  return jsonb_build_object('room_id',v_room.id,'code',v_room.code,'status',v_room.status);
-end $$;
+end $fn$;
 
 create or replace function public.online_start_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_room public.online_rooms; v_count int; v_clues jsonb;
 begin
  select * into v_room from public.online_rooms where id=p_room for update;
@@ -118,11 +118,11 @@ begin
  update public.online_rooms set status='playing',current_round=1,clue_count=2,current_clues=(select jsonb_agg(c.value) from jsonb_array_elements(v_clues) with ordinality as c(value,ordinality) where c.ordinality<=2),winner_id=null,round_result=null,updated_at=now() where id=p_room;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'game_started','{}'::jsonb);
  return jsonb_build_object('ok',true);
-end $$;
+end $fn$;
 
 create or replace function public.online_submit_answer(p_room uuid,p_answer text)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_room public.online_rooms; v_round public.online_room_rounds; v_correct boolean; v_points int; v_name text;
 begin
  select * into v_room from public.online_rooms where id=p_room for update;
@@ -137,11 +137,11 @@ begin
  update public.online_room_players set score=score+v_points,last_seen=now() where room_id=p_room and user_id=auth.uid() returning display_name into v_name;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'round_won',jsonb_build_object('winner_id',auth.uid(),'winner_name',v_name,'answer',v_round.answer_display,'points',v_points));
  return jsonb_build_object('correct',true,'points',v_points,'answer',v_round.answer_display);
-end $$;
+end $fn$;
 
 create or replace function public.online_reveal_clue(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_room public.online_rooms; v_clubs jsonb; v_next int; v_clue text;
 begin
  select * into v_room from public.online_rooms where id=p_room for update;
@@ -154,11 +154,11 @@ begin
  update public.online_rooms set clue_count=v_next,current_clues=current_clues||jsonb_build_array(v_clue),updated_at=now() where id=p_room;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'clue_revealed',jsonb_build_object('clue_count',v_next));
  return jsonb_build_object('clue',v_clue,'clue_count',v_next);
-end $$;
+end $fn$;
 
 create or replace function public.online_next_round(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_room public.online_rooms; v_clues jsonb; v_next int;
 begin
  select * into v_room from public.online_rooms where id=p_room for update;
@@ -174,7 +174,7 @@ begin
  update public.online_rooms set current_round=v_next,clue_count=2,current_clues=(select jsonb_agg(value) from jsonb_array_elements(v_clues) with ordinality where ordinality<=2),winner_id=null,round_result=null,updated_at=now() where id=p_room;
  insert into public.online_room_events(room_id,event_type,payload) values(p_room,'next_round',jsonb_build_object('round',v_next));
  return jsonb_build_object('finished',false,'round',v_next);
-end $$;
+end $fn$;
 
 create or replace function public.online_pass_round(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
@@ -202,7 +202,7 @@ end $;
 
 create or replace function public.online_leave_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $$
+as $fn$
 declare v_status text;
 begin
  select status into v_status from public.online_rooms where id=p_room;
@@ -240,12 +240,12 @@ grant select on public.online_rooms,public.online_room_players,public.online_roo
 do $$ begin
  alter publication supabase_realtime add table public.online_rooms;
 exception when duplicate_object then null;
-end $$;
+end $fn$;
 do $$ begin
  alter publication supabase_realtime add table public.online_room_players;
 exception when duplicate_object then null;
-end $$;
+end $fn$;
 do $$ begin
  alter publication supabase_realtime add table public.online_room_events;
 exception when duplicate_object then null;
-end $$;
+end $fn$;
