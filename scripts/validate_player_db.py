@@ -116,6 +116,7 @@ for player_name, required_clubs in {
     "Felipe Melo": ["Galatasaray", "Inter Milan"],
     "Hakan Şükür": ["Galatasaray", "Inter Milan"],
     "Emre Belözoğlu": ["Galatasaray", "Inter Milan"],
+    "Emerson Ferreira da Rosa": ["Associazione Sportiva Roma", "Real Madrid"],
 }.items():
     records = by_name.get(norm(player_name), [])
     if not any(all(norm(club) in record for club in required_clubs) for record in records):
@@ -126,6 +127,7 @@ for alias, canonical in {
     "Gica Hagi": "Gheorghe Hagi",
     "Elvir Baljic": "Elvir Baljić",
     "Flavio Conceicao": "Flávio Conceição",
+    "Emerson": "Emerson Ferreira da Rosa",
 }.items():
     if answer_aliases.get(alias) != canonical:
         errors.append(f"{alias} input alias is missing")
