@@ -178,7 +178,7 @@ end $fn$;
 
 create or replace function public.online_pass_round(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $
+as $fn$
 declare v_room public.online_rooms; v_round public.online_room_rounds;
 begin
  select * into v_room from public.online_rooms where id=p_room for update;
@@ -192,7 +192,7 @@ end $;
 
 create or replace function public.online_ping_room(p_room uuid)
 returns jsonb language plpgsql security definer set search_path=public,auth
-as $
+as $fn$
 begin
  update public.online_room_players set connected=true,last_seen=now()
  where room_id=p_room and user_id=auth.uid();
@@ -240,12 +240,12 @@ grant select on public.online_rooms,public.online_room_players,public.online_roo
 do $$ begin
  alter publication supabase_realtime add table public.online_rooms;
 exception when duplicate_object then null;
-end $fn$;
-do $$ begin
+end $;
+do $ begin
  alter publication supabase_realtime add table public.online_room_players;
 exception when duplicate_object then null;
-end $fn$;
-do $$ begin
+end $;
+do $ begin
  alter publication supabase_realtime add table public.online_room_events;
 exception when duplicate_object then null;
-end $fn$;
+end $;
