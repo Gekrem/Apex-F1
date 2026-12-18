@@ -1,0 +1,28 @@
+name: Refresh FTROOM player database
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 1 * *"
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Merge player profiles and appearance club history
+        run: python scripts/expand-player-db.py
+      - name: Commit database update
+        run: |
+          if git diff --quiet -- players-db.json; then
+            echo "No player database changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add players-db.json
+          git commit -m "Refresh FTROOM player database"
+          git push
