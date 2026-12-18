@@ -28,37 +28,36 @@ function renderOnlineSuggestions(){
  box.classList.add("open");
 }
 function randomRounds(){
- const candidates=[...playerMeta.values()].filter(meta=>meta&&typeof meta.name==="string"&&Array.isArray(meta.clubs)&&meta.clubs.length>=2);
+ const candidates=[...playerMeta.values()].filter(m=>m&&typeof m.name==="string"&&Array.isArray(m.clubs)&&m.clubs.length>=2);
  const familiarClubs=["Barcelona","Real Madrid","Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Tottenham","Paris Saint-Germain","Bayern","Juventus","Inter","AC Milan","Atletico","Borussia Dortmund","Ajax","Galatasaray","Fenerbahçe","Beşiktaş","Roma","Napoli","Porto","Benfica","Sevilla","Valencia","Monaco","Marseille","Lyon","Leicester","Everton","West Ham","Newcastle"];
  const familiarPlayers=new Set(["lionelmessi","cristianoronaldo","neymar","gare thbale".replace(/ /g,""),"lukamodric","tonikroos","sergioramos","angeldimaria","zlatanibrahimovic","edinsoncavani","kylianmbappe","erlinghaaland","mohamedsalah","sadiomane","robertofirmino","kevindebruyne","raheemsterling","edenhazard","romelulukaku","paulpogba","antoinegriezmann","ngolokante","oliviergiroud","edindzeko","wesleysneijder","arjenrobben","franckribery","goranpandev","ardaturan","burakyilmaz","hakancalhanoglu","cenktosun","ricardoquaresma","didierdrogba","radamelfalcao","jamesrodriguez","mesutozil","alexissanchez","aubameyang","mariobalotelli","fernandotorres","davidvilla","waynerooney","robinvanpersie","carlostevez","yayatoure","cescfabregas","thiagosilva","jordialba","danialves","pepe","ivanrakitic","mariomandzukic","mariogotze","bastianschweinsteiger","xabialonso","gonzalohiguain","paulodybala","ilkaygundogan","harrykane","christianeriksen","christianpulisic","hakimziyech","riyadmahrez"]);
- const clubScore=club=>familiarClubs.some(c=>norm(club).includes(norm(c)))?1:0;
- const pairPool=[];
- for(let i=0;i<candidates.length;i++){
-  const clubs=[...new Set(candidates[i].clubs.filter(Boolean))];
-  if(clubs.length<2)continue;
-  for(let x=0;x<Math.min(clubs.length,7);x++)for(let y=x+1;y<Math.min(clubs.length,7);y++){
-   const a=clubs[x],b=clubs[y],key=[norm(a),norm(b)].sort().join("|");
-   if(norm(a)===norm(b))continue;
-   const answers=[];
-   for(const meta of candidates){
-    if(meta.clubs.some(c=>norm(c)===norm(a))&&meta.clubs.some(c=>norm(c)===norm(b)))answers.push(meta.name);
-   }
-   const unique=[...new Map(answers.map(n=>[norm(n),n])).values()];
-   if(!unique.length)continue;
-   const familiarCount=unique.filter(n=>familiarPlayers.has(norm(n))).length;
-   const score=clubScore(a)+clubScore(b)+Math.min(unique.length,10)/10+familiarCount*3;
-   pairPool.push({key,clubs:[a,b],answers:unique,score,familiar:familiarCount>0&&(clubScore(a)+clubScore(b)>0)});
-  }
+ const clubPlayers=new Map();
+ for(const meta of candidates)for(const club of new Set(meta.clubs.filter(Boolean))){const key=norm(club);if(!clubPlayers.has(key))clubPlayers.set(key,{name:club,players:[]});clubPlayers.get(key).players.push(meta);}
+ const clubs=[...clubPlayers.values()].filter(c=>c.players.length>=2);
+ const popular=club=>familiarClubs.some(c=>norm(club).includes(norm(c)));
+ const pairPool=new Map();
+ for(let attempt=0;attempt<700&&pairPool.size<350;attempt++){
+  const seed=candidates[Math.floor(Math.random()*candidates.length)];
+  const own=[...new Set(seed.clubs.filter(Boolean))];if(own.length<2)continue;
+  const a=own[Math.floor(Math.random()*own.length)];
+  const b=own.filter(c=>norm(c)!==norm(a))[Math.floor(Math.random()*Math.max(1,own.length-1))];
+  if(!b)continue;
+  const ka=norm(a),kb=norm(b),key=[ka,kb].sort().join("|");if(pairPool.has(key))continue;
+  const ca=clubPlayers.get(ka),cb=clubPlayers.get(kb);if(!ca||!cb)continue;
+  const smaller=ca.players.length<cb.players.length?ca.players:cb.players;
+  const other=new Set((smaller===ca.players?cb.players:ca.players).map(m=>norm(m.name)));
+  const answers=[...new Map(smaller.filter(m=>other.has(norm(m.name))).map(m=>[norm(m.name),m.name])).values()];
+  if(!answers.length)continue;
+  const familiarCount=answers.filter(n=>familiarPlayers.has(norm(n))).length;
+  const isEasy=(popular(a)||popular(b))&&answers.length>=2&&(familiarCount>0||answers.length>=5);
+  const score=(popular(a)?1:0)+(popular(b)?1:0)+Math.min(answers.length,10)/10+familiarCount*3;
+  pairPool.set(key,{key,clubs:[a,b],answers,score,isEasy});
  }
- const byKey=new Map(pairPool.map(p=>[p.key,p]));
- const pool=[...byKey.values()];
- const rounds=[],used=new Set();
- while(rounds.length<10&&pool.length){
-  const easy=pool.filter(p=>!used.has(p.key)&&p.familiar&&p.answers.length>=2);
-  const any=pool.filter(p=>!used.has(p.key));
-  const source=easy.length&&Math.random()<0.72?easy:any;
-  const maxScore=Math.max(...source.map(p=>p.score),1);
-  let ticket=Math.random()*source.reduce((sum,p)=>sum+Math.max(.2,p.score),0),picked=source[0];
+ const pool=[...pairPool.values()],rounds=[],used=new Set();
+ while(rounds.length<10&&pool.some(p=>!used.has(p.key))){
+  const easy=pool.filter(p=>!used.has(p.key)&&p.isEasy),any=pool.filter(p=>!used.has(p.key));
+  const source=easy.length&&Math.random()<.72?easy:any;
+  const total=source.reduce((sum,p)=>sum+Math.max(.2,p.score),0);let ticket=Math.random()*total,picked=source[0];
   for(const p of source){ticket-=Math.max(.2,p.score);if(ticket<=0){picked=p;break}}
   used.add(picked.key);
   const answers=[...picked.answers].sort((x,y)=>(familiarPlayers.has(norm(y))?1:0)-(familiarPlayers.has(norm(x))?1:0));
