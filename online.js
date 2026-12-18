@@ -15,11 +15,10 @@ const rpc=async(name,args)=>{const {data,error}=await client.rpc(name,args);if(e
 const norm=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");
 function randomRounds(){
  const candidates=[];
- for(const name of allPlayers||[]){
-  const key=norm(name),meta=playerMeta.get(key);
-  if(!meta||!Array.isArray(meta.clubs)||meta.clubs.length<3)continue;
+ for(const meta of playerMeta.values()){
+  if(!meta||typeof meta.name!=="string"||!Array.isArray(meta.clubs)||meta.clubs.length<3)continue;
   const clubs=[...new Set(meta.clubs.filter(Boolean))];
-  if(clubs.length>=3)candidates.push({name,clubs});
+  if(clubs.length>=3)candidates.push({name:meta.name,clubs});
  }
  if(candidates.length<10)throw new Error("Online oyun için yeterli çok takımlı oyuncu kaydı bulunamadı.");
  const chosen=[];
