@@ -36,6 +36,12 @@ async function ensureSquadDatabase(){
    if(records)playerIndex.set(norm(alias),[...(playerIndex.get(norm(alias))||[]),...records]);
   }
   allPlayers=[...new Set(data.players.map(p=>p.name).filter(Boolean))];
+  const entries=[];
+  for(const name of allPlayers){
+   const full=norm(name);if(full)entries.push(full+"\\t"+name);
+   for(const part of name.split(/\\s+/)){const token=norm(part);if(token&&token!==full)entries.push(token+"\\t"+name);}
+  }
+  entries.sort();searchEntries=entries.filter((entry,i)=>i===0||entry!==entries[i-1]);
   playerDb=true;
  })().catch(error=>{onlineDatabasePromise=null;throw error});
  return onlineDatabasePromise;
