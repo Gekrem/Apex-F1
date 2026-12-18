@@ -26,5 +26,9 @@ jobs:
           python-version: "3.12"
       - name: Validate player database and all quiz answers
         run: python scripts/validate_player_db.py
-      - name: Check online JavaScript syntax
-        run: node --check online.js && node --check supabase-config.js
+      - name: Check JavaScript syntax
+        run: |
+          python -c "import pathlib,re; s=pathlib.Path('index.html').read_text(encoding='utf-8'); blocks=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S|re.I); assert blocks, 'No inline script found'; pathlib.Path('/tmp/ftroom-index.js').write_text('\\n'.join(blocks),encoding='utf-8')"
+          node --check /tmp/ftroom-index.js
+          node --check online.js
+          node --check supabase-config.js
