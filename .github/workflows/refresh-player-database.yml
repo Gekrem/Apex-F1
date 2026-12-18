@@ -5,6 +5,9 @@ on:
       - '.github/workflows/refresh-player-database.yml'
       - 'scripts/expand-player-db.py'
       - 'legacy-player-overrides.json'
+      - 'index.html'
+      - 'scripts/validate_player_db.py'
+      - 'scripts/build_career_order.py'
   workflow_dispatch:
 permissions:
   contents: write
