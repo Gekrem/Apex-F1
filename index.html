@@ -518,7 +518,6 @@ async function findVerifiedClubLogo(name){
   }
  }catch(e){}
  let src=filename?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(filename)+"?width=180":"";
- // P154 is the Wikidata logo-image property. Fall back to the exact article's lead image.
  if(!src){
   try{
    const title=teamWikiTitles[name];
@@ -569,7 +568,101 @@ function nameMatchesQuery(name,q){
  return full.startsWith(q)||name.split(/\s+/).some(part=>norm(part).startsWith(q));
 }
 function buildPlayerSearchIndex(names){
- playerIndex=nextIndex;playerMeta=nextMeta;clubNameSet=new Set(data.clubs.map(norm));
+ const entries=[];
+ for(const name of names){
+  const full=norm(name);if(full)entries.push({key:full,name});
+  for(const part of name.split(/\\s+/)){const token=norm(part);if(token&&token!==full)entries.push({key:token,name})}
+ }
+ entries.sort((a,b)=>a.key.localeCompare(b.key)||a.name.localeCompare(b.name));
+ const unique=[];
+ for(const entry of entries){const last=unique[unique.length-1];if(!last||last.key!==entry.key||last.name!==entry.name)unique.push(entry)}
+ return unique;
+}
+function findPlayerCandidates(q,maxEntries=120){
+ let lo=0,hi=searchEntries.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(searchEntries[mid].key<q)lo=mid+1;else hi=mid}
+ const found=[],seen=new Set();
+ for(let i=lo;i<searchEntries.length&&found.length<maxEntries;i++){
+  const entry=searchEntries[i];if(!entry.key.startsWith(q))break;
+  const key=norm(entry.name);if(!seen.has(key)){seen.add(key);found.push(entry.name)}
+ }
+ return found;
+}
+function renderSuggestions(){
+ const q=norm($('answer').value.trim()),box=$('suggestions');
+ if(!q||locked){hideSuggestions();return}
+ const validMatches=currentValidNames.filter(name=>nameMatchesQuery(name,q));
+ const otherMatches=findPlayerCandidates(q,100).filter(name=>!currentValidSet.has(norm(name)));
+ const ranked=[...validMatches,...otherMatches].slice(0,9);
+ box.innerHTML='';
+ if(!ranked.length){
+  const empty=document.createElement('div');empty.className='suggestion-empty';empty.textContent='Bu harfle başlayan oyuncu bulunamadı.';box.appendChild(empty);
+ }else ranked.forEach(name=>{
+  const isAnswer=currentValidSet.has(norm(name));
+  const button=document.createElement('button');button.type='button';button.className='suggestion'+(isAnswer?'':' other');button.setAttribute('role','option');
+  const thumb=document.createElement('span');thumb.className='player-thumb';thumb.textContent=name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  const strong=document.createElement('strong');strong.textContent=name;strong.style.flex='1';
+  const small=document.createElement('small');small.textContent='OYUNCU';
+  button.append(thumb,strong,small);
+  button.addEventListener('mousedown',e=>e.preventDefault());
+  button.addEventListener('click',()=>{$('answer').value=name;hideSuggestions();$('answer').focus()});
+  box.appendChild(button);
+ });
+ box.classList.add('open');
+}
+async function startGame(){try{if(!playerDb){$('startBtn').disabled=true;$('startBtn').textContent='VERİTABANI YÜKLENİYOR...';const response=await fetch('./players-db.json',{cache:'no-store'});if(!response.ok)throw new Error('Oyuncu veritabanı henüz hazır değil.');const data=await response.json();if(!Number.isInteger(data.playerCount)||data.playerCount<10000||!Array.isArray(data.players)||data.players.length!==data.playerCount||!Array.isArray(data.clubs))throw new Error('Oyuncu veritabanı doğrulaması başarısız.');clubNameSet=new Set(data.clubs.map(norm));
+playerIndex=new Map();
+for(const p of data.players){
+ const key=norm(p.name);
+ if(!playerIndex.has(key))playerIndex.set(key,[]);
+ playerIndex.get(key).push(new Set(p.clubs.map(norm)));if(!playerMeta.has(key))playerMeta.set(key,{name:p.name,clubs:p.clubs});
+}
+
+const answerAliases={"Tiago":"Tiago Mendes","Danilo":"Danilo Luiz da Silva","Frank Kessie":"Franck Kessié","Ederson":"Ederson Santana de Moraes","George Hagi":"Gheorghe Hagi","Gica Hagi":"Gheorghe Hagi","Elvir Baljic":"Elvir Baljić","Flavio Conceicao":"Flávio Conceição","Flávio da Conceição":"Flávio Conceição","Emerson":"Emerson Ferreira da Rosa"};
+for(const [alias,canonical] of Object.entries(answerAliases)){const records=playerIndex.get(norm(canonical));if(records){const existing=playerIndex.get(norm(alias))||[];playerIndex.set(norm(alias),[...existing,...records])}}
+allPlayers=[...new Set([...data.players.map(p=>p.name),...Object.keys(answerAliases)])];
+searchEntries=buildPlayerSearchIndex(allPlayers);
+playerDb=true;$('startBtn').textContent='OYUNA BAŞLA →'}activeRounds=rounds.filter(r=>allPlayers.some(name=>playerHasBoth(name,r)));if(activeRounds.length<10)throw new Error('Doğrulanmış eşleşme sayısı 10 turun altında.');order=buildDiverseRoundOrder(activeRounds);usedCorrectPlayers=new Set();idx=0;score=0;$('score').textContent=score;$('start').classList.add('hidden');$('play').classList.remove('hidden');$('endModal').classList.remove('open');loadRound()}catch(error){$('startBtn').disabled=false;$('startBtn').textContent='TEKRAR DENE';alert(error.message)}}
+function loadRound(){if(idx>=10){finish();return}locked=false;hinted=false;seconds=25;const r=activeRounds[order[idx]];currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r)&&!usedCorrectPlayers.has(norm(name)));if(!currentValidNames.length){currentValidNames=allPlayers.filter(name=>playerHasBoth(name,r))}currentValidSet=new Set(currentValidNames.map(norm));$('round').textContent=(idx+1)+' / 10';$('seconds').textContent=seconds;$('team1').textContent=r.a;$('team2').textContent=r.b;loadClubLogo($('crest1'),r.a);loadClubLogo($('crest2'),r.b);$('answerGallery').innerHTML='';$('answer').value='';hideSuggestions();$('answer').disabled=false;$('submit').disabled=false;$('feedback').textContent='';$('feedback').className='feedback';$('after').classList.remove('show');$('hint').disabled=false;$('timer').style.width='100%';$('answer').focus();clearInterval(clock);clock=setInterval(tick,1000)}
+function tick(){seconds--;$('seconds').textContent=seconds;$('timer').style.width=(seconds/25*100)+'%';if(seconds<=0){endRound(false,'Süre doldu!')}}
+function finish(){clearInterval(clock);$('play').classList.add('hidden');$('finalTitle').textContent=score>=70?'FUTBOL HAFIZAN GÜÇLÜ!':score>=40?'İYİ OYUN!':'BİR TUR DAHA?';$('finalText').textContent='10 tur sonunda '+score+' puan topladın. '+(score>=80?'Harika bir performans!': 'Rekorunu geliştirmek için tekrar dene.');$('endModal').classList.add('open')}
+function endRound(correct,msg){if(locked)return;locked=true;hideSuggestions();clearInterval(clock);const r=activeRounds[order[idx]];if(correct){const solved=currentValidNames.find(n=>norm(n)===norm($('answer').value.trim()));if(solved)usedCorrectPlayers.add(norm(solved))}renderAnswerGallery(r,correct?$('answer').value.trim():"");$('answer').disabled=true;$('submit').disabled=true;$('hint').disabled=true;$('feedback').textContent=msg;$('feedback').className='feedback '+(correct?'good':'bad');$('resultTitle').textContent=correct?'DOĞRU CEVAP!':'TUR TAMAMLANDI';$('resultText').textContent='Doğrulanmış cevaplardan bazıları: '+currentValidNames.slice(0,4).join(', ')+'.';$('after').classList.add('show')}
+function submit(){
+ if(locked)return;
+ const raw=$('answer').value.trim(),val=norm(raw);
+ if(!val){$('feedback').textContent='Önce futbolcunun soyadını yaz.';return}
+ const matches=currentValidNames.filter(name=>norm(name)===val||name.split(/\s+/).some(part=>norm(part)===val));
+ const partial=matches.length?matches:currentValidNames.filter(name=>name.split(/\s+/).some(part=>norm(part).startsWith(val)));
+ if(matches.length===1||(!matches.length&&partial.length===1)){
+  $('answer').value=matches[0]||partial[0];const earned=hinted?8:10;score+=earned;$('score').textContent=score;
+  endRound(true,'✓ Doğru! '+(matches.length?'':'Soyadı eşleşti. ')+'+'+earned+' puan.');
+ }else if(matches.length>1||partial.length>1){
+  $('feedback').textContent='Birden fazla oyuncu eşleşti. Listeden doğru futbolcuyu seç.';$('feedback').className='feedback';renderSuggestions();
+ }else{$('feedback').textContent='Bu soyadı bu iki takımla eşleşmiyor. Tekrar dene!';$('feedback').className='feedback bad';$('answer').select()}
+}
+$('startBtn').addEventListener('click',startGame);$('submit').addEventListener('click',submit);$('answer').addEventListener('input',renderSuggestions);$('answer').addEventListener('focus',renderSuggestions);$('answer').addEventListener('blur',()=>setTimeout(hideSuggestions,120));$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){hideSuggestions();submit()}else if(e.key==='Escape')hideSuggestions()});$('hint').addEventListener('click',()=>{if(locked||hinted)return;hinted=true;score=Math.max(0,score-2);$('score').textContent=score;$('feedback').textContent=activeRounds[order[idx]].hint;$('feedback').className='feedback';$('hint').disabled=true});$('pass').addEventListener('click',()=>endRound(false,'Pas geçtin.'));$('next').addEventListener('click',()=>{idx++;loadRound()});$('restart').addEventListener('click',startGame);
+
+/* Shared, validated database loader for squad mode. */
+let squadDbPromise=null;
+async function ensureSquadDatabase(){
+ if(playerDb&&searchEntries.length&&playerMeta.size)return true;
+ if(squadDbPromise)return squadDbPromise;
+ squadDbPromise=(async()=>{
+  const response=await fetch("./players-db.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Oyuncu veritabanı yüklenemedi (HTTP "+response.status+").");
+  const data=await response.json();
+  if(!data||!Array.isArray(data.players)||data.players.length<10000||!Array.isArray(data.clubs))throw new Error("Oyuncu veritabanı eksik veya hatalı.");
+  const nextIndex=new Map(),nextMeta=new Map();
+  for(const p of data.players){
+   if(!p||typeof p.name!=="string"||!Array.isArray(p.clubs))continue;
+   const key=norm(p.name);if(!key)continue;
+   if(!nextIndex.has(key))nextIndex.set(key,[]);
+   nextIndex.get(key).push(new Set(p.clubs.map(norm)));
+   if(!nextMeta.has(key))nextMeta.set(key,{name:p.name,clubs:p.clubs});
+  }
+  if(nextIndex.size<10000)throw new Error("Oyuncu kayıtları doğrulanamadı.");
+  const names=[...new Set(data.players.filter(p=>p&&typeof p.name==="string").map(p=>p.name))];
+  playerIndex=nextIndex;playerMeta=nextMeta;clubNameSet=new Set(data.clubs.map(norm));
   allPlayers=names;searchEntries=buildPlayerSearchIndex(names);
   playerDb=true;return true;
  })();
