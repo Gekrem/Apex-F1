@@ -10,7 +10,22 @@ DB = ROOT / "players-db.json"
 
 def fetch(name):
     path = Path("/tmp") / name
-    urllib.request.urlretrieve(BASE + name, path)
+    url = BASE + name
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; FTROOM-Database-Bot/1.0; +https://github.com/Gekrem/Apex-F1)",
+            "Accept": "application/gzip, application/octet-stream, */*",
+            "Referer": "https://github.com/dcaribou/transfermarkt-datasets/",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=90) as response, path.open("wb") as output:
+            output.write(response.read())
+    except Exception as exc:
+        raise RuntimeError(f"Could not download {name} from {url}: {exc}") from exc
+    if not path.exists() or path.stat().st_size == 0:
+        raise RuntimeError(f"Downloaded file is empty: {name}")
     return path
 
 def rows(path):
