@@ -33,9 +33,12 @@ create table if not exists public.online_room_rounds (
  round_no int not null check(round_no between 1 and 10),
  clubs jsonb not null,
  answer_key text not null,
+ answer_keys jsonb not null default '[]'::jsonb,
  answer_display text not null,
  primary key(room_id,round_no)
 );
+alter table public.online_room_rounds add column if not exists answer_keys jsonb not null default '[]'::jsonb;
+
 create table if not exists public.online_room_events (
  id bigint generated always as identity primary key,
  room_id uuid not null references public.online_rooms(id) on delete cascade,
@@ -76,10 +79,13 @@ begin
  end loop;
  insert into public.online_rooms(code,host_id) values(v_code,v_uid) returning * into v_room;
  insert into public.online_room_players(room_id,user_id,display_name) values(v_room.id,v_uid,trim(p_name));
- insert into public.online_room_rounds(room_id,round_no,clubs,answer_key,answer_display)
- select v_room.id,(x.ordinality)::int,x.item->'clubs',public.online_norm(x.item->>'answer'),x.item->>'answer'
+ insert into public.online_room_rounds(room_id,round_no,clubs,answer_key,answer_keys,answer_display)
+ select v_room.id,(x.ordinality)::int,x.item->'clubs',
+        public.online_norm(x.item->>'answer'),
+        coalesce((select jsonb_agg(public.online_norm(a.value)) from jsonb_array_elements_text(x.item->'answers') a(value)),jsonb_build_array(public.online_norm(x.item->>'answer'))),
+        x.item->>'answer'
  from jsonb_array_elements(p_rounds) with ordinality as x(item,ordinality);
- if exists(select 1 from public.online_room_rounds where room_id=v_room.id and (jsonb_typeof(clubs)<>'array' or jsonb_array_length(clubs)<2 or answer_key='')) then
+ if exists(select 1 from public.online_room_rounds where room_id=v_room.id and (jsonb_typeof(clubs)<>'array' or jsonb_array_length(clubs)<>2 or jsonb_typeof(answer_keys)<>'array' or jsonb_array_length(answer_keys)<1 or answer_key='')) then
   delete from public.online_rooms where id=v_room.id; raise exception 'Tur verileri geçersiz.';
  end if;
  insert into public.online_room_events(room_id,event_type,payload) values(v_room.id,'room_created',jsonb_build_object('name',trim(p_name)));
@@ -130,7 +136,7 @@ begin
  if not exists(select 1 from public.online_room_players where room_id=p_room and user_id=auth.uid()) then raise exception 'Bu odanın oyuncusu değilsin.'; end if;
  if v_room.winner_id is not null then return jsonb_build_object('correct',false,'finished',true); end if;
  select * into v_round from public.online_room_rounds where room_id=p_room and round_no=v_room.current_round;
- v_correct:=public.online_norm(p_answer)=v_round.answer_key;
+ v_correct:=v_round.answer_keys @> jsonb_build_array(public.online_norm(p_answer));
  if not v_correct then return jsonb_build_object('correct',false,'finished',false); end if;
  v_points:=greatest(10,100-(v_room.clue_count-2)*15);
  update public.online_rooms set winner_id=auth.uid(),round_result=v_round.answer_display,updated_at=now() where id=p_room;
