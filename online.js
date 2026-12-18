@@ -14,21 +14,29 @@ const msg=(id,text,bad=false)=>{const el=$(id);if(!el)return;el.textContent=text
 const rpc=async(name,args)=>{const {data,error}=await client.rpc(name,args);if(error)throw error;return data};
 const norm=s=>String(s||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");
 function randomRounds(){
- const candidates=[];
- for(const meta of playerMeta.values()){
-  if(!meta||typeof meta.name!=="string"||!Array.isArray(meta.clubs)||meta.clubs.length<3)continue;
-  const clubs=[...new Set(meta.clubs.filter(Boolean))];
-  if(clubs.length>=3)candidates.push({name:meta.name,clubs});
+ const candidates=[...playerMeta.values()].filter(meta=>meta&&typeof meta.name==="string"&&Array.isArray(meta.clubs));
+ const rounds=[],usedPairs=new Set();
+ let attempts=0;
+ while(rounds.length<10&&attempts++<5000){
+  const seed=candidates[Math.floor(Math.random()*candidates.length)];
+  const clubs=[...new Set(seed.clubs.filter(Boolean))];
+  if(clubs.length<2)continue;
+  const shuffled=clubs.sort(()=>Math.random()-.5);
+  const a=shuffled[0],b=shuffled.find(c=>norm(c)!==norm(a));
+  if(!b)continue;
+  const pairKey=[norm(a),norm(b)].sort().join("|");
+  if(usedPairs.has(pairKey))continue;
+  const answers=[];
+  for(const meta of candidates){
+   if(meta.clubs.some(c=>norm(c)===norm(a))&&meta.clubs.some(c=>norm(c)===norm(b)))answers.push(meta.name);
+  }
+  const unique=[...new Map(answers.map(name=>[norm(name),name])).values()];
+  if(!unique.length)continue;
+  usedPairs.add(pairKey);
+  rounds.push({answer:unique[0],answers:unique,clubs:[a,b]});
  }
- if(candidates.length<10)throw new Error("Online oyun için yeterli çok takımlı oyuncu kaydı bulunamadı.");
- const chosen=[];
- while(chosen.length<10&&candidates.length){
-  const i=Math.floor(Math.random()*candidates.length),p=candidates.splice(i,1)[0];
-  const clubs=[...p.clubs].sort(()=>Math.random()-.5).slice(0,Math.min(5,p.clubs.length));
-  if(clubs.length>=3)chosen.push({answer:p.name,clubs});
- }
- if(chosen.length!==10)throw new Error("10 turluk soru paketi hazırlanamadı.");
- return chosen;
+ if(rounds.length!==10)throw new Error("İki takım için 10 geçerli soru oluşturulamadı. Veritabanını yeniden yükleyip tekrar dene.");
+ return rounds;
 }
 async function ensureClient(){
  if(!configured)throw new Error("Online bağlantı henüz yapılandırılmadı. Supabase proje bilgileri gerekli.");
@@ -63,7 +71,7 @@ function renderGame(){
  const winner=room.winner_id, resolved=Boolean(winner||room.round_result);
  $("onlineAnswer").disabled=resolved||room.status==="finished";
  $("onlineSubmit").disabled=resolved||room.status==="finished";
- $("onlineHint").disabled=resolved||room.status==="finished"||room.clue_count>=10;
+
  $("onlinePass").disabled=resolved||room.status==="finished";
  $("onlineNext").classList.toggle("hidden",!(resolved&&isHost));
  $("onlineNext").textContent=room.current_round===10?"SONUÇLARI GÖR":"SONRAKİ TUR →";
@@ -138,7 +146,7 @@ $("onlineJoin").addEventListener("click",()=>joinRoom().catch(e=>msg("onlineSetu
 $("onlineStart").addEventListener("click",()=>startGame().catch(e=>msg("onlineStatus",e.message,true)));
 $("onlineSubmit").addEventListener("click",submitAnswer);
 $("onlineAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")submitAnswer()});
-$("onlineHint").addEventListener("click",revealClue);
+
 $("onlinePass").addEventListener("click",passRound);
 $("onlineNext").addEventListener("click",()=>nextRound().catch(e=>msg("onlineFeedback",e.message,true)));
 $("onlineCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.code);$("onlineCopy").textContent="KOPYALANDI";setTimeout(()=>$("onlineCopy").textContent="KODU KOPYALA",1600)}catch{msg("onlineStatus","Oda kodu: "+room.code)}});
