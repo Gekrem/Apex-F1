@@ -1094,7 +1094,7 @@ async function startSquadMatch(){
 const superLigClubAliases={
 "Adanaspor":["Adanaspor"],"Adana Demirspor":["Adana Demirspor","Adana Demirspor Kulübü"],
 "Akhisarspor":["Akhisar Belediyespor","Akhisarspor"],"Altay":["Altay SK","Altay"],
-"Ankaragücü":["MKE Ankaragücü","Ankaragücü"],"Ankara Demirspor":["Ankara Demirspor"],
+"Ankaragücü":["MKE Ankaragücü","Ankaragücü"],"Ankara Demirspor":["Ankara Demirspor"],"Ankaraspor":["Ankaraspor"],
 "Antalyaspor":["Antalyaspor"],"Aydınspor":["Aydınspor","Aydinspor"],
 "Balıkesirspor":["Balıkesirspor","Balikesirspor"],"Bandırmaspor":["Bandırmaspor","Bandirmaspor"],
 "Beşiktaş":["Beşiktaş JK","Besiktas JK","Beşiktaş"],"Boluspor":["Boluspor"],
@@ -1104,13 +1104,13 @@ const superLigClubAliases={
 "Erzurumspor":["BB Erzurumspor","Büyükşehir Belediye Erzurumspor","Erzurumspor FK"],
 "Eskişehirspor":["Eskişehirspor","Eskisehirspor"],"Fatih Karagümrük":["Fatih Karagümrük","Fatih Karagumruk"],
 "Fenerbahçe":["Fenerbahçe SK","Fenerbahce SK","Fenerbahçe"],"Galatasaray":["Galatasaray SK","Galatasaray"],
-"Gaziantepspor":["Gaziantepspor"],"Gaziantep FK":["Gaziantep FK","Gaziantep Futbol Kulübü"],
-"Gençlerbirliği":["Gençlerbirliği","Genclerbirligi"],"Göztepe":["Göztepe","Goztepe"],
+"Gaziantepspor":["Gaziantepspor","Gaziantepspor (- 2020)"],"Gaziantep FK":["Gaziantep FK","Gaziantep Futbol Kulübü"],
+"Gençlerbirliği":["Gençlerbirliği","Genclerbirligi","Gençlerbirliği Spor Kulübü"],"Göztepe":["Göztepe","Goztepe"],
 "Hacettepe":["Hacettepe SK","Hacettepe"],"İstanbul Başakşehir":["İstanbul Başakşehir FK","Başakşehir FK","Basaksehir FK","İstanbul Büyükşehir Belediyespor"],
 "İstanbulspor":["İstanbulspor","Istanbulspor"],"İzmirspor":["İzmirspor","Izmirspor"],
 "Karabükspor":["Kardemir Karabükspor","Karabükspor"],"Karşıyaka":["Karşıyaka","Karsiyaka"],
 "Kayserispor":["Kayserispor"],"Kocaelispor":["Kocaelispor"],"Konyaspor":["Konyaspor"],
-"Malatyaspor":["Malatyaspor"],"Manisaspor":["Manisaspor"],"Mersin İdman Yurdu":["Mersin İdman Yurdu","Mersin İY","Mersin Idman Yurdu"],
+"Malatyaspor":["Malatyaspor"],"Manisaspor":["Manisaspor"],"Mersin İdman Yurdu":["Mersin İdman Yurdu","Mersin İY","Mersin Idman Yurdu","Mersin Talimyurdu SK"],
 "Orduspor":["Orduspor"],"Osmanlıspor":["Osmanlıspor","Osmanlispor"],"Pendikspor":["Pendikspor"],
 "Sakaryaspor":["Sakaryaspor"],"Samsunspor":["Samsunspor"],"Sarıyer":["Sarıyer","Sariyer"],
 "Sivasspor":["Sivasspor"],"Trabzonspor":["Trabzonspor"],"Torku Konyaspor":["Torku Konyaspor"],
@@ -1147,8 +1147,8 @@ function buildSuperLigMode(){
  const shuffled=pairs.sort(()=>Math.random()-.5);
  slRounds=shuffled.slice(0,10).map(([key,answers])=>{const [a,b]=key.split("|||");return {a,b,answers:uniqueNamesByNorm(answers)}});
  slIndex=0;slScore=0;$("slScore").textContent="0";renderSuperLigRound();
- const clubCount=new Set(slRounds.flatMap(r=>[r.a,r.b])).size;
- $("slDatabaseStatus").textContent="Bu oyunda "+clubCount+" farklı Süper Lig kulübü ve doğrulanmış oyuncu geçmişleri kullanılıyor. Toplam "+pairs.length.toLocaleString("tr-TR")+" kulüp eşleşmesi hazır.";
+ const clubCount=new Set([...playerClubs.values()].flatMap(p=>[...p.clubs])).size;
+ $("slDatabaseStatus").textContent="Veritabanında "+clubCount+" farklı Süper Lig kulübü ve "+pairs.length.toLocaleString("tr-TR")+" doğrulanmış kulüp eşleşmesi hazır.";
 }
 function renderSuperLigRound(){
  slCurrent=slRounds[slIndex];slLocked=false;slHinted=false;
@@ -1192,9 +1192,9 @@ function submitSuperLigAnswer(){
 $("slAnswer").addEventListener("input",renderSuperLigSuggestions);
 $("slAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitSuperLigAnswer()}if(e.key==="Escape")$("slSuggestions").classList.remove("open")});
 $("slSubmit").addEventListener("click",submitSuperLigAnswer);
-$("slHint").addEventListener("click",()=>{if(slLocked||slHinted)return;slHinted=true;slScore=Math.max(0,slScore-2);$("slScore").textContent=slScore;$("slFeedback").textContent="İPUCU: "+slCurrent.answers.slice(0,3).join(" · ");$("slHint").disabled=true});
+$("slHint").addEventListener("click",()=>{if(slLocked||slHinted)return;slHinted=true;slScore=Math.max(0,slScore-2);$("slScore").textContent=slScore;$("slFeedback").textContent="İPUCU: Bu eşleşmede "+slCurrent.answers.length+" doğrulanmış ortak futbolcu bulunuyor.";$("slHint").disabled=true});
 $("slPass").addEventListener("click",()=>finishSuperLigRound(false,"PAS GEÇTİN."));
-$("slNext").addEventListener("click",()=>{if(slIndex<slRounds.length-1){slIndex++;renderSuperLigRound()}else{$("slRound").textContent="TAMAMLANDI";$("slProgress").style.width="100%";$("slTeam1").textContent="SÜPER";$("slTeam2").textContent="LİG";$("slCrest1").textContent="TSL";$("slCrest2").textContent="TSL";$("slFeedback").textContent="10 turun tamamlandı. Toplam puanın: "+slScore+" / 100";$("slFeedback").className="career-feedback good";$("slAfter").classList.add("hidden");$("slDatabaseStatus").textContent="Yeni oyun için Süper Lig Özel sekmesinden başka bir sekmeye geçip geri dön."}});
+$("slNext").addEventListener("click",()=>{if(slIndex<slRounds.length-1){slIndex++;renderSuperLigRound()}else{buildSuperLigMode();$("slFeedback").textContent="Yeni oyun başladı!";$("slFeedback").className="career-feedback good"}});
 $("superligTab").addEventListener("click",async()=>{
  activateModeTab("superlig");
  if(!slRounds.length){
@@ -1211,7 +1211,6 @@ function activateModeTab(mode){
  }
 }
 $("quizTab").addEventListener("click",()=>activateModeTab("quiz"));
-$("superligTab").addEventListener("click",()=>activateModeTab("superlig"));
 $("squadTab").addEventListener("click",async()=>{
  activateModeTab("squad");
  $("matchStatus").textContent="Oyuncu veritabanı doğrulanıyor…";
