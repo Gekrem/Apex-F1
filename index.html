@@ -283,6 +283,8 @@ body{background:radial-gradient(ellipse at 50% -18%,#123c25 0,transparent 46%),r
 .ftroom-ad.is-active{display:block;min-height:90px;padding:10px;border:1px solid #303716;background:#141706}
 .ftroom-ad ins.adsbygoogle{display:block;min-width:0}
 @media(max-width:600px){.ftroom-ad{width:calc(100% - 24px);margin:12px auto}.ftroom-ad.is-active{min-height:100px;padding:7px}}
+.sl-mode .career-card{max-width:850px;margin:auto}.sl-mode .clubs{margin-top:18px}.sl-mode .career-answer{margin-top:14px}
+@media(max-width:600px){#superligPanel .career-wrap{width:calc(100% - 24px)}#superligPanel .career-card{padding:15px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4618259290237912" crossorigin="anonymous"></script>
 <script src="./ads-config.js"></script><script defer src="./ads.js"></script>
@@ -296,6 +298,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#123c25 0,transparent 46%),r
 <nav class="tab-nav shell" aria-label="Oyun modları">
 <button class="tab-btn active" id="quizTab" type="button">İKİ TAKIM 1 OYUNCU</button>
 <button class="tab-btn" id="squadTab" type="button">11'Lİ KADRO KUR</button>
+<button class="tab-btn" id="superligTab" type="button">SÜPER LİG ÖZEL</button>
 <button class="tab-btn" id="careerTab" type="button">KARİYER YOLU</button>
 <button class="tab-btn" id="onlineTab" type="button">ARKADAŞINLA OYNA</button>
 </nav>
@@ -313,6 +316,23 @@ body{background:radial-gradient(ellipse at 50% -18%,#123c25 0,transparent 46%),r
 <div id="after" class="after"><h3 id="resultTitle">DOĞRU CEVAP!</h3><p id="resultText"></p><button class="primary" id="next">SONRAKİ TUR →</button></div>
 </div>
 </main>
+</section>
+<section class="tab-panel" id="superligPanel">
+<div class="career-wrap">
+ <div class="squad-head"><div class="eyebrow">TÜRK FUTBOL TARİHİ</div><h2>SÜPER LİG ÖZEL</h2><p class="squad-note">1959'dan bugüne Süper Lig'de mücadele etmiş kulüpler arasından iki takım seçilir. İki takımda da forma giymiş futbolcuyu bul.</p></div>
+ <div class="career-card">
+  <div class="career-top"><span id="slRound">TUR 1 / 10</span><strong>PUAN <b id="slScore">0</b></strong></div>
+  <div class="career-progress"><span id="slProgress"></span></div>
+  <div class="clubs"><div class="club"><small>TAKIM 01</small><div class="crest" id="slCrest1">TSL</div><div class="club-name" id="slTeam1">Takım 1</div></div><div class="versus">VS</div><div class="club"><small>TAKIM 02</small><div class="crest" id="slCrest2">TSL</div><div class="club-name" id="slTeam2">Takım 2</div></div></div>
+  <p class="career-prompt">Bu iki Süper Lig kulübünde de forma giymiş futbolcuyu yaz.</p>
+  <div class="career-answer"><input id="slAnswer" type="text" autocomplete="off" placeholder="Oyuncunun adını veya soyadını yaz..."><button class="primary" id="slSubmit" type="button">CEVAPLA</button></div>
+  <div class="career-suggestions" id="slSuggestions"></div>
+  <div class="career-actions"><button class="ghost" id="slHint" type="button">İPUCU AL · −2 PUAN</button><button class="ghost" id="slPass" type="button">PAS GEÇ →</button></div>
+  <div class="career-feedback" id="slFeedback" aria-live="polite"></div>
+  <div class="career-after hidden" id="slAfter"><div><strong id="slResultTitle">DOĞRU!</strong><p id="slResultText"></p></div><button class="primary" id="slNext" type="button">SONRAKİ TUR →</button></div>
+  <p class="career-footnote" id="slDatabaseStatus">Süper Lig kulüpleri ve oyuncu geçmişleri yükleniyor…</p>
+ </div>
+</div>
 </section>
 <section class="tab-panel" id="careerPanel">
 <div class="career-wrap">
@@ -1070,14 +1090,128 @@ async function startSquadMatch(){
  addMatchEvent("Maç başladı! Kadro reytingleri ve rastlantısal maç olayları simüle ediliyor.");$("pauseMatch").disabled=false;$("pauseMatch").textContent="DURAKLAT";
  matchTimer=setInterval(matchTick,1000);
 }
+/* Turkish Super Lig-only Two Clubs One Player mode */
+const superLigClubAliases={
+"Adanaspor":["Adanaspor"],"Adana Demirspor":["Adana Demirspor","Adana Demirspor Kulübü"],
+"Akhisarspor":["Akhisar Belediyespor","Akhisarspor"],"Altay":["Altay SK","Altay"],
+"Ankaragücü":["MKE Ankaragücü","Ankaragücü"],"Ankara Demirspor":["Ankara Demirspor"],
+"Antalyaspor":["Antalyaspor"],"Aydınspor":["Aydınspor","Aydinspor"],
+"Balıkesirspor":["Balıkesirspor","Balikesirspor"],"Bandırmaspor":["Bandırmaspor","Bandirmaspor"],
+"Beşiktaş":["Beşiktaş JK","Besiktas JK","Beşiktaş"],"Boluspor":["Boluspor"],
+"Bucaspor":["Bucaspor"],"Bursaspor":["Bursaspor"],"Çaykur Rizespor":["Çaykur Rizespor","Caykur Rizespor","Rizespor"],
+"Denizlispor":["Denizlispor"],"Diyarbakırspor":["Diyarbakırspor","Diyarbakirspor"],
+"Elazığspor":["Elazığspor","Elazigspor"],"Erciyesspor":["Kayseri Erciyesspor","Erciyesspor"],
+"Erzurumspor":["BB Erzurumspor","Büyükşehir Belediye Erzurumspor","Erzurumspor FK"],
+"Eskişehirspor":["Eskişehirspor","Eskisehirspor"],"Fatih Karagümrük":["Fatih Karagümrük","Fatih Karagumruk"],
+"Fenerbahçe":["Fenerbahçe SK","Fenerbahce SK","Fenerbahçe"],"Galatasaray":["Galatasaray SK","Galatasaray"],
+"Gaziantepspor":["Gaziantepspor"],"Gaziantep FK":["Gaziantep FK","Gaziantep Futbol Kulübü"],
+"Gençlerbirliği":["Gençlerbirliği","Genclerbirligi"],"Göztepe":["Göztepe","Goztepe"],
+"Hacettepe":["Hacettepe SK","Hacettepe"],"İstanbul Başakşehir":["İstanbul Başakşehir FK","Başakşehir FK","Basaksehir FK","İstanbul Büyükşehir Belediyespor"],
+"İstanbulspor":["İstanbulspor","Istanbulspor"],"İzmirspor":["İzmirspor","Izmirspor"],
+"Karabükspor":["Kardemir Karabükspor","Karabükspor"],"Karşıyaka":["Karşıyaka","Karsiyaka"],
+"Kayserispor":["Kayserispor"],"Kocaelispor":["Kocaelispor"],"Konyaspor":["Konyaspor"],
+"Malatyaspor":["Malatyaspor"],"Manisaspor":["Manisaspor"],"Mersin İdman Yurdu":["Mersin İdman Yurdu","Mersin İY","Mersin Idman Yurdu"],
+"Orduspor":["Orduspor"],"Osmanlıspor":["Osmanlıspor","Osmanlispor"],"Pendikspor":["Pendikspor"],
+"Sakaryaspor":["Sakaryaspor"],"Samsunspor":["Samsunspor"],"Sarıyer":["Sarıyer","Sariyer"],
+"Sivasspor":["Sivasspor"],"Trabzonspor":["Trabzonspor"],"Torku Konyaspor":["Torku Konyaspor"],
+"Ümraniyespor":["Ümraniyespor","Umraniyespor"],"Vefa":["Vefa SK","Vefa"],
+"Zonguldakspor":["Zonguldakspor"],"Yeni Malatyaspor":["Yeni Malatyaspor"],
+"Ankaraspor":["Ankaraspor"],"İstanbul Büyükşehir Belediyespor":["İstanbul Büyükşehir Belediyespor"]
+};
+let slRounds=[],slIndex=0,slScore=0,slCurrent=null,slLocked=false,slHinted=false,slClubPlayerMap=new Map();
+function buildSuperLigMode(){
+ const aliasToCanonical=new Map();
+ for(const [canonical,aliases] of Object.entries(superLigClubAliases)){
+  for(const alias of [canonical,...aliases])aliasToCanonical.set(norm(alias),canonical);
+ }
+ const playerClubs=new Map();
+ for(const [key,records] of playerIndex.entries()){
+  const clubs=new Set();
+  for(const record of records)for(const actual of record){
+   const canonical=aliasToCanonical.get(actual);
+   if(canonical)clubs.add(canonical);
+  }
+  if(clubs.size>=2)playerClubs.set(key,{name:playerMeta.get(key)?.name||key,clubs});
+ }
+ const pairAnswers=new Map();
+ for(const {name,clubs} of playerClubs.values()){
+  const list=[...clubs].sort((a,b)=>a.localeCompare(b,"tr"));
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+   const key=list[i]+"|||"+list[j];
+   if(!pairAnswers.has(key))pairAnswers.set(key,[]);
+   pairAnswers.get(key).push(name);
+  }
+ }
+ const pairs=[...pairAnswers.entries()].filter(([,answers])=>answers.length>0);
+ if(pairs.length<10)throw new Error("Veritabanında yeterli sayıda doğrulanmış Süper Lig kulüp eşleşmesi bulunamadı.");
+ const shuffled=pairs.sort(()=>Math.random()-.5);
+ slRounds=shuffled.slice(0,10).map(([key,answers])=>{const [a,b]=key.split("|||");return {a,b,answers:uniqueNamesByNorm(answers)}});
+ slIndex=0;slScore=0;$("slScore").textContent="0";renderSuperLigRound();
+ const clubCount=new Set(slRounds.flatMap(r=>[r.a,r.b])).size;
+ $("slDatabaseStatus").textContent="Bu oyunda "+clubCount+" farklı Süper Lig kulübü ve doğrulanmış oyuncu geçmişleri kullanılıyor. Toplam "+pairs.length.toLocaleString("tr-TR")+" kulüp eşleşmesi hazır.";
+}
+function renderSuperLigRound(){
+ slCurrent=slRounds[slIndex];slLocked=false;slHinted=false;
+ $("slRound").textContent="TUR "+(slIndex+1)+" / "+slRounds.length;
+ $("slProgress").style.width=((slIndex+1)/slRounds.length*100)+"%";
+ $("slScore").textContent=slScore;$("slTeam1").textContent=slCurrent.a;$("slTeam2").textContent=slCurrent.b;
+ loadClubLogo($("slCrest1"),slCurrent.a);loadClubLogo($("slCrest2"),slCurrent.b);
+ $("slAnswer").value="";$("slAnswer").disabled=false;$("slSubmit").disabled=false;$("slHint").disabled=false;$("slPass").disabled=false;
+ $("slFeedback").textContent="";$("slFeedback").className="career-feedback";$("slAfter").classList.add("hidden");$("slSuggestions").classList.remove("open");$("slSuggestions").innerHTML="";
+ $("slResultTitle").textContent="";$("slResultText").textContent="";
+}
+function renderSuperLigSuggestions(){
+ const input=$("slAnswer"),box=$("slSuggestions"),q=norm(input.value.trim());box.innerHTML="";
+ if(q.length<2||slLocked){box.classList.remove("open");return}
+ const matches=uniqueNamesByNorm(slCurrent.answers.filter(name=>nameMatchesQuery(name,q))).slice(0,8);
+ matches.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{input.value=name;box.classList.remove("open");submitSuperLigAnswer()});box.appendChild(b)});
+ if(!matches.length){const b=document.createElement("button");b.type="button";b.disabled=true;b.textContent="Bu iki takım için eşleşen oyuncu bulunamadı.";box.appendChild(b)}
+ box.classList.add("open");
+}
+function finishSuperLigRound(correct,reason){
+ if(slLocked)return;slLocked=true;$("slSuggestions").classList.remove("open");
+ if(correct){const earned=slHinted?8:10;slScore+=earned;$("slFeedback").textContent="✓ DOĞRU CEVAP · +"+earned+" PUAN";$("slFeedback").className="career-feedback good"}
+ else{$("slFeedback").textContent=reason||"TUR TAMAMLANDI";$("slFeedback").className="career-feedback bad"}
+ $("slAnswer").disabled=true;$("slSubmit").disabled=true;$("slHint").disabled=true;$("slPass").disabled=true;
+ $("slResultTitle").textContent=correct?"HARİKA!":"DOĞRU CEVAPLAR";
+ $("slResultText").textContent="Örnek cevaplar: "+slCurrent.answers.slice(0,8).join(", ");
+ $("slScore").textContent=slScore;$("slNext").textContent=slIndex===slRounds.length-1?"SONUÇLARI GÖR →":"SONRAKİ TUR →";
+ $("slAfter").classList.remove("hidden");
+}
+function submitSuperLigAnswer(){
+ if(slLocked)return;const value=norm($("slAnswer").value.trim());
+ if(!value){$("slFeedback").textContent="Bir futbolcu adı veya soyadı yaz.";return}
+ const found=slCurrent.answers.filter(name=>norm(name)===value||name.split(/\s+/).some(part=>norm(part)===value));
+ const partial=found.length?found:slCurrent.answers.filter(name=>name.split(/\s+/).some(part=>norm(part).startsWith(value)));
+ if(found.length===1||(!found.length&&partial.length===1)){
+  $("slAnswer").value=found[0]||partial[0];finishSuperLigRound(true);
+ }else if(found.length>1||partial.length>1){
+  $("slFeedback").textContent="Birden fazla oyuncu eşleşti. Listeden tam adı seç.";renderSuperLigSuggestions();
+ }else{$("slFeedback").textContent="Bu futbolcu iki takımda da oynamamış görünüyor. Tekrar dene.";$("slFeedback").className="career-feedback bad"}
+}
+$("slAnswer").addEventListener("input",renderSuperLigSuggestions);
+$("slAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitSuperLigAnswer()}if(e.key==="Escape")$("slSuggestions").classList.remove("open")});
+$("slSubmit").addEventListener("click",submitSuperLigAnswer);
+$("slHint").addEventListener("click",()=>{if(slLocked||slHinted)return;slHinted=true;slScore=Math.max(0,slScore-2);$("slScore").textContent=slScore;$("slFeedback").textContent="İPUCU: "+slCurrent.answers.slice(0,3).join(" · ");$("slHint").disabled=true});
+$("slPass").addEventListener("click",()=>finishSuperLigRound(false,"PAS GEÇTİN."));
+$("slNext").addEventListener("click",()=>{if(slIndex<slRounds.length-1){slIndex++;renderSuperLigRound()}else{$("slRound").textContent="TAMAMLANDI";$("slProgress").style.width="100%";$("slTeam1").textContent="SÜPER";$("slTeam2").textContent="LİG";$("slCrest1").textContent="TSL";$("slCrest2").textContent="TSL";$("slFeedback").textContent="10 turun tamamlandı. Toplam puanın: "+slScore+" / 100";$("slFeedback").className="career-feedback good";$("slAfter").classList.add("hidden");$("slDatabaseStatus").textContent="Yeni oyun için Süper Lig Özel sekmesinden başka bir sekmeye geçip geri dön."}});
+$("superligTab").addEventListener("click",async()=>{
+ activateModeTab("superlig");
+ if(!slRounds.length){
+  $("slDatabaseStatus").textContent="Süper Lig kulüpleri ve oyuncu geçmişleri yükleniyor…";
+  try{await ensureSquadDatabase();buildSuperLigMode()}catch(e){$("slDatabaseStatus").textContent="Süper Lig modu yüklenemedi: "+e.message;console.error("Süper Lig modu:",e)}
+ }
+});
+
 function activateModeTab(mode){
- const modes=["quiz","squad","career","online"];
+ const modes=["quiz","squad","superlig","career","online"];
  for(const name of modes){
   $(name+"Tab").classList.toggle("active",name===mode);
   $(name+"Panel").classList.toggle("active",name===mode);
  }
 }
 $("quizTab").addEventListener("click",()=>activateModeTab("quiz"));
+$("superligTab").addEventListener("click",()=>activateModeTab("superlig"));
 $("squadTab").addEventListener("click",async()=>{
  activateModeTab("squad");
  $("matchStatus").textContent="Oyuncu veritabanı doğrulanıyor…";
